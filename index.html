@@ -33,7 +33,18 @@ header{position:fixed;inset:0 0 auto;z-index:2;pointer-events:none}#conn{display
 @media(min-width:900px){#coins,#feed,#detail{left:auto;right:16px;top:96px;bottom:90px;width:400px;height:auto;margin:0}#coins .list,#feed .list{max-height:calc(100dvh - 300px)}#x{top:104px;bottom:auto;right:32px}.stats{max-width:520px}#dock{max-width:560px}#dock button:hover::before{transform:scale(1.15)}}
 #dock button::before,#dock button:nth-child(n)::before{background:radial-gradient(circle at 32% 30%,#fff 0 10%,#8ff7e855 30%,#0a7d9a88);border:1px solid #9ff6ef;box-shadow:0 0 10px #8ff7e855}
 
-#story{display:none;position:fixed;left:8px;right:8px;bottom:68px;height:62dvh;max-width:520px;margin:auto;overflow:auto;z-index:3;font-size:16px;line-height:1.6;padding:20px}#story.open{display:block}#story h3{margin-bottom:10px;color:#ffd166}#story p{margin-bottom:12px}
+#story,#race{display:none;position:fixed;left:8px;right:8px;bottom:68px;height:62dvh;max-width:520px;margin:auto;overflow:auto;z-index:3;font-size:16px;line-height:1.6;padding:20px}#story.open,#race.open{display:block}#story h3{margin-bottom:10px;color:#ffd166}#story p{margin-bottom:12px}
+
+#logo{filter:invert(1)}
+@media(min-width:700px){#coins,#feed,#detail,#story,#race{left:auto;right:16px;top:96px;bottom:100px;width:400px;height:auto;margin:0}#x{top:104px;bottom:auto;right:32px;z-index:4}#story{padding-top:56px}#dock{max-width:640px}#dock button{font-size:14px}#dock button::before{width:44px;height:44px}}
+/* chhote panels */
+#coins,#feed,#detail,#story,#race{height:auto;max-height:44dvh;max-width:360px;font-size:13px;line-height:1.45;padding:12px}
+#coins .list,#feed .list{max-height:calc(44dvh - 110px)}
+#story h3{font-size:15px;margin-bottom:6px}#story p{margin-bottom:8px}#race h2,#detail h2{font-size:14px}
+#chart{height:130px}.grid{gap:4px}.row{min-height:36px}#go{padding:10px!important}
+#x{bottom:auto;top:auto;font-size:12px;padding:3px 10px}
+@media(max-width:699px){#x{bottom:calc(44dvh + 74px)}#coins,#feed,#detail,#story,#race{height:44dvh}}
+@media(min-width:700px){#coins,#feed,#detail,#story,#race{width:320px;bottom:auto;max-height:60dvh}#coins .list,#feed .list{max-height:calc(60dvh - 130px)}#story{padding-top:36px}#x{top:102px;right:24px}}
 </style></head><body><canvas id="sky" aria-hidden="true"></canvas>
 <header><img id="logo" alt="MONTRA logo"><h1>MONTRA Flow</h1><span id="conn" role="status">Connecting</span>
 <div class="stats"><span>24h volume<b id="vol">–</b></span><span>24h swaps<b id="swaps">–</b></span><span>MONTRA<b id="mp">–</b></span></div></header>
@@ -44,7 +55,7 @@ header{position:fixed;inset:0 0 auto;z-index:2;pointer-events:none}#conn{display
 <section id="coins"><h2>Coins</h2><input id="q" type="search" placeholder="Symbol, name or address" aria-label="Search tokens"><div class="tabs" id="tabs"></div><div id="list" class="list"><p class="dim">Finding your coins…</p></div></section>
 <section id="feed"><div class="tabs"><button data-v="0" aria-pressed="true">Money flow</button><button data-v="1" aria-pressed="false">Big trades</button><button data-v="2" aria-pressed="false">Live trades</button></div><div data-p class="show"><p class="dim">See where people are buying and selling</p><div id="money" class="list"><p class="dim">Loading…</p></div></div>
 <div data-p><label class="dim">Tell me about trades over <select id="min"><option value="500">$500</option><option value="1000" selected>$1,000</option><option value="5000">$5,000</option></select></label><div id="whales" class="list"><p class="dim">No big trades yet. We’ll show them here.</p></div></div>
-<div data-p><div id="trades" class="list"><p class="dim">Waiting for someone to trade…</p></div></div></section></div></main><nav id="dock"><button data-o="coins">Coins</button><button data-o="0">Money flow</button><button data-o="1">Big trades</button><button data-o="2">Live trades</button><button data-o="story">Story</button></nav><section id="story"></section><button id="x" hidden>Close</button><div id="toast" role="status" hidden></div>
+<div data-p><div id="trades" class="list"><p class="dim">Waiting for someone to trade…</p></div></div></section></div></main><nav id="dock"><button data-o="coins">Coins</button><button data-o="0">Money flow</button><button data-o="1">Big trades</button><button data-o="2">Live trades</button><button data-o="race">Race</button><button data-o="story">Story</button></nav><section id="story"></section><section id="race"></section><button id="x" hidden>Close</button><div id="toast" role="status" hidden></div>
 <script>let bad='';addEventListener('error',e=>{if(e.message)bad=e.message+' (line '+e.lineno+')'});addEventListener('load',()=>{if(window.ready)return;const p=document.createElement('p');p.style.cssText='position:fixed;top:45%;left:20px;right:20px;text-align:center;z-index:9;color:#ff6b6b';p.textContent='App did not start. '+(bad||'The index.html file is incomplete. Upload the full file again.');document.body.append(p)})</script>
 <script>
 const API='https://api.montramarkets.xyz',MONTRA='0x063f7cc5339f92a5fd7baf3d22233044fda1f327';
@@ -61,7 +72,19 @@ function fmt(n){if(n==null||n===''||!isFinite(n))return'–';n=+n;const a=Math.a
 const usd=n=>n==null?'–':'$'+fmt(n);
 const priced=t=>t.quote?.trusted!==false&&!t.quote?.thin;
 const val=(t,k)=>priced(t)?t[k]:null;
-function pool(t){for(const v of[t.liquidityUsd,t.liquidity?.usd,t.liquidity,t.lpUsd,t.poolUsd,t.tvlUsd,t.pool?.liquidityUsd,t.quote?.liquidityUsd])if(v!=null&&v!==''&&isFinite(v))return+v;return null}
+const gecko=new Map(),dex=new Map();
+const ask=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error(r.status);return r.json()};
+const num=v=>v!=null&&v!==''&&isFinite(v)?+v:null;
+async function fromGecko(a){const r=await ask('https://api.geckoterminal.com/api/v2/networks/elysium/tokens/multi/'+a.join(','));
+ for(const d of r.data||[]){const v=d.attributes||{};gecko.set(String(v.address).toLowerCase(),{liq:num(v.total_reserve_in_usd)||null,price:num(v.price_usd),vol:num(v.volume_usd?.h24),chg:null,at:Date.now()})}}
+async function fromDex(a){const r=await ask('https://api.dexscreener.com/tokens/v1/elysium/'+a.join(','));if(!Array.isArray(r))return;
+ for(const k of a){const all=r.filter(q=>[q.baseToken,q.quoteToken].some(t=>String(t?.address).toLowerCase()===k));if(!all.length)continue;
+  const main=all.filter(q=>String(q.baseToken?.address).toLowerCase()===k).sort((x,y)=>(y.liquidity?.usd||0)-(x.liquidity?.usd||0))[0];
+  dex.set(k,{liq:all.reduce((n,q)=>n+(+q.liquidity?.usd||0),0)||null,price:num(main?.priceUsd),vol:num(main?.volume?.h24),chg:num(main?.priceChange?.h24),at:Date.now()})}}
+async function extras(list){const a=[...new Set(list.map(v=>String(v).toLowerCase()))].filter(v=>/^0x[0-9a-f]{40}$/.test(v)).slice(0,30);if(a.length)await Promise.allSettled([fromGecko(a),fromDex(a)])}
+// first source that has the number wins; data older than 10 minutes is ignored
+function other(a,k){for(const[m,name]of[[gecko,'GeckoTerminal'],[dex,'DexScreener']]){const d=m.get(String(a).toLowerCase());if(d&&d[k]!=null&&Date.now()-d.at<600000)return[d[k],name]}return null}
+function pool(t){const g=other(t.address,'liq');if(g)return g[0];for(const v of[t.liquidityUsd,t.liquidity?.usd,t.liquidity,t.lpUsd,t.poolUsd,t.tvlUsd,t.pool?.liquidityUsd,t.quote?.liquidityUsd])if(num(v)!=null)return+v;return null}
 const gone=t=>(t.volume24hUsd!=null&&+t.volume24hUsd===0)||pool(t)===0;
 function risks(t){const r=[],v=t.volume24hUsd;if(gone(t))r.push('No trades in 24 hours');else if(v!=null&&v<1000)r.push('Very low volume');
  if(!priced(t))r.push('Price may not be reliable');if(t.holders!=null&&t.holders<50)r.push('Fewer than 50 holders');if(t.change24hPct<=-50)r.push('Down 50% or more today');return r}
@@ -87,6 +110,7 @@ let timer;$('q').oninput=()=>{renderList();clearTimeout(timer);timer=setTimeout(
 $('list').onclick=e=>{const st=e.target.closest('[data-s]');if(st)return star(st.dataset.s);const b=e.target.closest('[data-a]');if(b)select(b.dataset.a)};
 
 async function refresh(){fetched=Date.now();
+ const early=extras([MONTRA,...orbit.map(t=>t.address)]);
  const [a,s,m,n]=await Promise.allSettled([get('/tokens?sort=volume&limit=100'),get('/stats'),get('/tokens/'+MONTRA),get('/tokens?sort=new&limit=30')]);
  if(n.value?.tokens){fresh=n.value.tokens;save('new',fresh);fresh.forEach(remember)}
  for(const a of watch)if(!by.has(a))await card(a);
@@ -94,6 +118,7 @@ async function refresh(){fetched=Date.now();
  else if(!tokens.length)$('list').innerHTML='<p class="down">We can’t reach Montra right now. Trying again in 15 seconds.</p>';
  if(s.value){save('stats',s.value);stats(s.value)}
  if(m.value?.address){montra=m.value;save('montra',montra);remember(montra);setLogo()}
+ await early;await extras([MONTRA,...orbit.map(t=>t.address)]);renderList();
  if(sel)detailInfo()}
 function stats(s){$('vol').textContent=usd(s.volume24hUsd);$('swaps').textContent=fmt(s.swaps24h).replace(/\.00$/,'')}
 async function loop(){if(!document.hidden)await refresh();setTimeout(loop,tokens.length?300000:15000)}
@@ -110,14 +135,16 @@ function detailInfo(){const t=by.get(low(sel.address))||sel,el=$('info');if(!el)
  el.innerHTML=[['Price',usd(val(t,'priceUsd'))],['Market cap',usd(val(t,'marketCapUsd'))],['24h volume',usd(val(t,'volume24hUsd'))],['Holders',t.holders??'–']].map(([k,v])=>`<div><span class="dim">${k}</span><br><b>${esc(v)}</b></div>`).join('')+`<div style="grid-column:1/-1">${risks(t).length?`<b class="down">⚠ Risk</b><br>${risks(t).map(esc).join('<br>')}`:'<span class="dim">No warning signs spotted. That doesn’t mean it’s safe.</span>'}</div>`}
 let scanId=0;
 async function scan(a){const id=++scanId,el=$('scan');if(!el)return;el.innerHTML='🐢 Turtle is scanning…';
- const[x,y]=await Promise.allSettled([get('/tokens/'+a),get('/tokens/'+a+'/trades?limit=50'),new Promise(z=>setTimeout(z,900))]);
+ const[x,y]=await Promise.allSettled([get('/tokens/'+a),get('/tokens/'+a+'/trades?limit=50'),new Promise(z=>setTimeout(z,900)),extras([a])]);
  if(id!==scanId||!el.isConnected)return;
  const again='<button id="rescan" style="margin-top:8px">🐢 Scan again</button>';
- if(!x.value?.address){el.innerHTML='Couldn’t get fresh data, so there’s no report yet.<br>'+again;$('rescan').onclick=()=>scan(a);return}
- const t=x.value;remember(t);const tr=y.value?.trades,buys=tr?tr.filter(d=>d.isBuy).length:0,sells=tr?tr.length-buys:0,r=risks(t),c=t.change24hPct,na='Not available';
- const rows=[['Price',val(t,'priceUsd')==null?na:usd(val(t,'priceUsd'))],['24h change',c==null?na:(+c).toFixed(1)+'%'],['24h volume',val(t,'volume24hUsd')==null?na:usd(val(t,'volume24hUsd'))],['Pool (LP)',pool(t)==null?na:usd(pool(t))],['Holders',t.holders??na],
+ const live=!!x.value?.address,t=live?x.value:by.get(low(a));
+ if(!t||(!live&&!['price','liq','vol'].some(k=>other(a,k)))){el.innerHTML='Couldn’t get fresh data, so there’s no report yet.<br>'+again;$('rescan').onclick=()=>scan(a);return}
+ if(live)remember(t);const tr=y.value?.trades,buys=tr?tr.filter(d=>d.isBuy).length:0,sells=tr?tr.length-buys:0,r=risks(t),na='Not available',c=live&&t.change24hPct!=null?t.change24hPct:other(a,'chg')?.[0];
+ const pick=(mine,k)=>{if(live&&mine!=null)return usd(mine);const o=other(a,k);return o?usd(o[0])+' · '+o[1]:na};
+ const rows=[['Price',pick(val(t,'priceUsd'),'price')],['24h change',c==null?na:(+c).toFixed(1)+'%'],['24h volume',pick(val(t,'volume24hUsd'),'vol')],['Pool (LP)',other(a,'liq')?usd(other(a,'liq')[0])+' · '+other(a,'liq')[1]:live&&pool(t)!=null?usd(pool(t)):na],['Holders',live?t.holders??na:na],
   ['Recent trades',!tr?na:tr.length?`${buys} buys, ${sells} sells`:'None found'],['Mood',!tr||!tr.length?na:buys>sells?'More buys than sells':sells>buys?'More sells than buys':'Evenly split']];
- el.innerHTML=`<b>🐢 Report card: ${esc(t.symbol)}</b><br><b class="${r.length?'down':'up'}">${r.length?'⚠ '+r.length+' warning sign'+(r.length>1?'s':''):'No basic warning signs'}</b>${r.map(v=>'<br>• '+esc(v)).join('')}`+
+ el.innerHTML=`<b>🐢 Report card: ${esc(t.symbol)}</b><br>${fresh.some(f=>low(f.address)===low(a))?'<small>🐣 New born: this coin is very new, so its turtle is small. New coins carry more risk.</small><br>':''}${live?'':'<small class="down">Montra didn’t answer. Using backup data; warnings may be out of date.</small><br>'}<b class="${r.length?'down':'up'}">${r.length?'⚠ '+r.length+' warning sign'+(r.length>1?'s':''):'No basic warning signs'}</b>${r.map(v=>'<br>• '+esc(v)).join('')}`+
   rows.map(([k,v])=>`<div class="row" style="min-height:26px;margin:0"><span class="dim">${k}</span><b>${esc(v)}</b></div>`).join('')+`<small class="dim">Checked at ${new Date().toLocaleTimeString()}. This isn’t financial advice.</small><br>`+again;
  $('rescan').onclick=()=>scan(a)}
 let req=0,bars=[];
@@ -131,7 +158,7 @@ function draw(){const c=$('chart');if(!c)return;const[x,w,h]=fit(c);const b=[...
  x.fillStyle='#9aa0c7';x.font='11px system-ui';const unit=b.every(r=>r.quoteUsd)?'$':'';x.fillText('High '+unit+fmt(hi)+'   Low '+unit+fmt(lo),4,11)}
 
 const TOP=130,BOT=80,mid=h=>(TOP+h-BOT)/2,map=$('map'),BASE=matchMedia('(prefers-reduced-motion:reduce)').matches?0:.12;
-let ang=0,vel=BASE,drag=null,nodes=[],flows=[],last=performance.now();
+let target=null,since=0,ang=0,vel=BASE,drag=null,nodes=[],flows=[],last=performance.now();
 const pos=e=>{const r=map.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 const angle=([x])=>x/90;
 map.onpointerdown=e=>{map.setPointerCapture(e.pointerId);const p=pos(e);drag={p,a:angle(p),t:e.timeStamp,moved:0};vel=0};
@@ -146,7 +173,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')openSheet()});
 function orb(x,cx,cy,r,t,color){
  let g=x.createRadialGradient(cx,cy,r*.5,cx,cy,r*2.2);g.addColorStop(0,color+'66');g.addColorStop(1,color+'00');x.fillStyle=g;x.beginPath();x.arc(cx,cy,r*2.2,0,7);x.fill();
  x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.fillStyle='#0a3346';x.fill();x.clip();const i=img(t?.imageUrl);
- if(i?.complete&&i.naturalWidth)x.drawImage(i,cx-r,cy-r,r*2,r*2);else{const y=String(t?.symbol||'MONTRA'),name=y.length>8?y.slice(0,7)+'…':y;x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='700 10px system-ui';const f=Math.min(r*.6,10*r*1.75/x.measureText(name).width);x.font=`700 ${f}px system-ui`;x.fillText(name,cx,cy)}
+ if(i?.complete&&i.naturalWidth){if(t===montra)x.filter='invert(1)';x.drawImage(i,cx-r,cy-r,r*2,r*2);x.filter='none'}else{const y=String(t?.symbol||'MONTRA'),name=y.length>8?y.slice(0,7)+'…':y;x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='700 10px system-ui';const f=Math.min(r*.6,10*r*1.75/x.measureText(name).width);x.font=`700 ${f}px system-ui`;x.fillText(name,cx,cy)}
  if(!(i?.complete&&i.naturalWidth)){g=x.createRadialGradient(cx-r*.4,cy-r*.55,0,cx-r*.4,cy-r*.55,r*1.1);g.addColorStop(0,'#ffffff77');g.addColorStop(.45,'#ffffff10');g.addColorStop(1,'#ffffff00');x.fillStyle=g;x.fillRect(cx-r,cy-r,r*2,r*2)}x.restore();
  x.strokeStyle=color;x.lineWidth=1.5;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke()}
 const bub=Array.from({length:60},()=>[Math.random(),Math.random(),Math.random()]);
@@ -155,34 +182,64 @@ function oval(x,px,py,a,b,rot,c){x.fillStyle=c;x.beginPath();x.ellipse(px,py,a,b
 function sky(x,w,h,now){const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0b6a85');g.addColorStop(.5,'#06405c');g.addColorStop(1,'#02111f');x.fillStyle=g;x.fillRect(0,0,w,h)}
 function sea(x,w,h,t){sky(x,w,h);
  for(let i=0;i<5;i++){const px=w*(i*.23+.05)+Math.sin(t*.3+i)*20;x.fillStyle='#bff6ff0d';x.beginPath();x.moveTo(px,0);x.lineTo(px+34,0);x.lineTo(px-50,h*.7);x.lineTo(px-130,h*.7);x.fill()}
+ const hr=new Date().getHours();if(hr>=19||hr<6){x.fillStyle='#00061899';x.fillRect(0,0,w,h);
+  for(let i=0;i<6;i++){const px=w*((i*.37+.1)%1)+Math.sin(t*.4+i)*18,py=h*(.22+(i*.23)%.55)+Math.sin(t+i*2)*12,c=i%2?'#ff9df0':'#8ff7ff';x.globalAlpha=.25;dot(x,px,py,22,c);x.globalAlpha=.8;x.fillStyle=c;x.beginPath();x.arc(px,py,10,Math.PI,0);x.fill();x.strokeStyle=c;x.lineWidth=1.2;for(let k=-2;k<3;k++){x.beginPath();x.moveTo(px+k*4,py);x.quadraticCurveTo(px+k*4+Math.sin(t*3+k+i)*5,py+10,px+k*4,py+20);x.stroke()}x.globalAlpha=1}}
  bub.forEach(([a,b,c])=>{const py=h-((b*h+t*(8+c*22))%h);x.strokeStyle='#cffaff44';x.lineWidth=1;x.beginPath();x.arc(a*w+Math.sin(t+c*9)*5,py,1+c*3,0,7);x.stroke()});
  for(let i=0;i<9;i++){const px=(t*24+(i%3)*22+i*9)%(w+120)-60,py=h*.3+(i%4)*13+Math.sin(t*2+i)*4;oval(x,px,py,7,3,0,'#ffb27a99');x.fillStyle='#ffb27a99';x.beginPath();x.moveTo(px-5,py);x.lineTo(px-12,py-4);x.lineTo(px-12,py+4);x.fill()}
  x.lineCap='round';for(let i=0;i<12;i++){const px=(i+.5)*w/12;x.strokeStyle=i%2?'#1f8f6a99':'#146a55aa';x.lineWidth=5;x.beginPath();x.moveTo(px,h);x.quadraticCurveTo(px+Math.sin(t+i)*16,h-30,px+Math.sin(t*.8+i)*12,h-48-(i%3)*22);x.stroke()}}
-function turtle(x,n,dir,t,i,shell){const r=n.r,f=Math.sin(t*4+i)*.4;x.save();x.translate(n.x,n.y);x.scale(dir,1);
- [[.75,-.95,.6],[.75,.95,-.6],[-.8,-.8,-.6],[-.8,.8,.6]].forEach(([a,b,c],k)=>oval(x,a*r,b*r,r*(k<2?.7:.5),r*.3,c+f*(k%2?-1:1),'#7bd88f'));
- dot(x,r*1.45,0,r*.45,'#8ee6a0');dot(x,r*1.62,-r*.12,r*.09,'#03182e');oval(x,0,0,r*1.2,r*1.08,0,shell);x.restore()}
+const looks=new Map();
+function look(a){a=low(a);if(!looks.has(a)){const k=looks.size,h=Math.round(k*137.5)%360,p=k%5;
+ looks.set(a,{shell:`hsl(${h} 55% ${k%2?38:48}%)`,mark:`hsl(${(h+50)%360} 90% 78%)`,skin:['#7bd88f','#b5d96a','#5fd0b8','#d9c27a','#9fc5e8','#c7a6e0','#f0a58f'][k%7],p})}return looks.get(a)}
+function turtle(x,n,dir,t,i,shell,lk){const skin=lk?lk.skin:'#7bd88f',r=n.r,f=Math.sin(t*4+i)*.4;x.save();x.translate(n.x,n.y);x.scale(dir,1);
+ [[.75,-.95,.6],[.75,.95,-.6],[-.8,-.8,-.6],[-.8,.8,.6]].forEach(([a,b,c],k)=>oval(x,a*r,b*r,r*(k<2?.7:.5),r*.3,c+f*(k%2?-1:1),skin));
+ dot(x,r*1.45,0,r*.45,skin);dot(x,r*1.62,-r*.12,r*.09,'#03182e');if(n.smile){x.strokeStyle='#03182e';x.lineWidth=2;x.lineCap='round';x.beginPath();x.arc(r*1.55,r*.04,r*.22,.35,2.3);x.stroke();dot(x,r*1.36,r*.14,r*.08,'#ff9db0')}oval(x,0,0,r*(lk?1.3:1.2),r*(lk?1.18:1.08),0,shell);
+ // har turtle ke shell ke kinare alag design (beech mein coin ka logo aata hai)
+ if(lk){const m=lk.mark,ring=(count,fn)=>{for(let j=0;j<count;j++){const g=j*Math.PI*2/count;fn(Math.cos(g),Math.sin(g),g)}};
+  if(lk.p===0)ring(10,(c,s)=>dot(x,c*r*1.15,s*r*1.06,r*.1,m));
+  else if(lk.p===1){x.strokeStyle=m;x.lineWidth=r*.12;ring(12,(c,s)=>{x.beginPath();x.moveTo(c*r,s*r);x.lineTo(c*r*1.29,s*r*1.17);x.stroke()})}
+  else if(lk.p===2){x.fillStyle=m;ring(9,(c,s,g)=>{x.beginPath();x.moveTo(Math.cos(g-.17)*r*1.24,Math.sin(g-.17)*r*1.13);x.lineTo(c*r*1.52,s*r*1.4);x.lineTo(Math.cos(g+.17)*r*1.24,Math.sin(g+.17)*r*1.13);x.fill()})}
+  else if(lk.p===3){x.strokeStyle=m;x.lineWidth=r*.09;x.beginPath();x.ellipse(0,0,r*1.16,r*1.06,0,0,7);x.stroke()}
+  else ring(7,(c,s)=>oval(x,c*r*1.14,s*r*1.04,r*.17,r*.17,0,m))}
+ x.restore()}
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(!drag){ang+=vel*dt;vel=BASE+(vel-BASE)*Math.exp(-1.6*dt)}
- const[x,w,h]=fit(map),t=BASE?now/1000:0,cx=w/2,cy=mid(h),H=h-TOP-BOT,span=w+80;
+ const[x,w,h]=fit(map),t=BASE?now/1000:0,cx=w/2,cy=mid(h),H=h-TOP-BOT,span=w+80,K=Math.min(1.8,Math.max(1,w/520));
  bursts=bursts.filter(f=>now-f.start<6000);sea(x,w,h,t);
- if(bursts.length){const p=(now-bursts[0].start)/6000,px=p*(w+260)-130,py=TOP+H*.75;oval(x,px,py,70,26,0,'#9fd4ee55');x.fillStyle='#9fd4ee55';x.beginPath();x.moveTo(px-60,py);x.lineTo(px-108,py-26);x.lineTo(px-96,py);x.lineTo(px-108,py+22);x.fill();dot(x,px+45,py-5,3,'#fff9')}
+ const up=bursts.find(b=>b.buy&&now-b.start<3000);
+ if(up){const p=(now-up.start)/3000,px=p*(w+120)-60,py=TOP+H*.65-Math.sin(p*Math.PI)*H*.4;x.save();x.translate(px,py);x.rotate((p-.5)*1.4);oval(x,0,0,34,12,0,'#9fc7e8');oval(x,6,5,22,5,0,'#e8f6ff');x.fillStyle='#9fc7e8';x.beginPath();x.moveTo(-6,-9);x.lineTo(-12,-24);x.lineTo(8,-10);x.moveTo(-30,0);x.lineTo(-48,-12);x.lineTo(-44,0);x.lineTo(-48,12);x.moveTo(30,-4);x.lineTo(46,1);x.lineTo(30,5);x.fill();dot(x,22,-3,2,'#03182e');x.restore()}
+ const down=bursts.find(b=>!b.buy);if(down){const p=(now-down.start)/6000,px=p*(w+260)-130,py=TOP+H*.75;oval(x,px,py,70,26,0,'#9fd4ee55');x.fillStyle='#9fd4ee55';x.beginPath();x.moveTo(px-60,py);x.lineTo(px-108,py-26);x.lineTo(px-96,py);x.lineTo(px-108,py+22);x.fill();dot(x,px+45,py-5,3,'#fff9')}
  x.font='11px system-ui';x.textAlign='left';x.textBaseline='middle';x.fillStyle='#cffaff';x.fillText('▲ Money coming in',12,TOP+8);x.fillText('▼ Money heading out',12,h-BOT-8);
- nodes=orbit.filter(c=>!gone(c)).slice(0,12).map((c,i)=>{const m=money.get(low(c.address)),flow=m?(m.b-m.s)/(m.b+m.s):Math.max(-1,Math.min(1,(+c.change24hPct||0)/20)),v=Math.min(7,Math.log10(1+(val(c,'volume24hUsd')||0)));
-  const px=(((i*.618)%1*span+ang*(70+i%4*14))%span+span)%span-40;
+ nodes=orbit.filter(c=>!gone(c)).slice(0,12).map((c,i,l)=>{const m=money.get(low(c.address)),flow=m?(m.b-m.s)/(m.b+m.s):Math.max(-1,Math.min(1,(+c.change24hPct||0)/20)),v=Math.min(7,Math.log10(1+(val(c,'volume24hUsd')||0)));
+  const px=((i/l.length*span+ang*70)%span+span)%span-40;
   return{t:c,flow,x:px,y:cy-flow*H*.36+((i%5)-2)*14+Math.sin(t+i)*6,r:pool(c)==null?13+v:Math.max(8,Math.min(24,8+(Math.log10(1+pool(c))-2)*4))}});
- const hub={x:cx,y:cy+Math.sin(t)*8,r:27};
+ const shown=new Set(nodes.map(n=>low(n.t.address)));
+ fresh.filter(c=>!gone(c)&&!shown.has(low(c.address))&&low(c.address)!==MONTRA).slice(0,3).forEach((c,i)=>nodes.push({t:c,flow:0,baby:true,r:8,x:(((i+.5)/3*span+ang*70)%span+span)%span-40,y:cy+H*(.2+i*.08)}));
+ nodes.forEach(n=>n.r*=K);
+ const hub={x:cx+Math.sin(t*.35)*w*.14,y:cy+Math.sin(t*.7)*H*.16,r:27*K,smile:true};
  for(let k=0;k<3;k++)[...nodes].sort((a,b)=>a.y-b.y).forEach((a,i,l)=>[hub,...l.slice(0,i)].forEach(b=>{if(Math.abs(a.x-b.x)<a.r+b.r+14){const need=a.r+b.r+16,d=a.y-b.y;if(Math.abs(d)<need)a.y=b.y+(d<0?-need:need)}}));
  const dead=[...new Map([...tokens,...fresh].filter(gone).map(c=>[low(c.address),c])).values()].slice(0,4);
  nodes.forEach(n=>n.y=Math.max(TOP+46,Math.min(h-BOT-(dead.length?96:38),n.y)));
 
- nodes.forEach((n,i)=>{const c=n.flow<0?'#ff8a80':'#8ff7e8';turtle(x,n,vel<0?-1:1,t,i,n.flow<0?'#8f4a55':'#2f8f6b');orb(x,n.x,n.y,n.r,n.t,c);x.fillStyle='#fff';x.font='600 10px system-ui';x.textAlign='center';x.textBaseline='top';x.fillText(n.t.symbol,n.x,n.y+n.r*1.5+2);
+ const ranked=nodes.filter(n=>!n.baby).sort((a,b)=>(+val(b.t,'volume24hUsd')||0)-(+val(a.t,'volume24hUsd')||0));ranked.forEach((n,i)=>n.rank=i+1);
+ nodes.forEach((n,i)=>{const c=n.flow<0?'#ff8a80':'#8ff7e8';const lk=look(n.t.address);turtle(x,n,vel<0?-1:1,t,i,lk.shell,lk);orb(x,n.x,n.y,n.r,n.t,c);x.fillStyle='#fff';x.font=`600 ${10*K}px system-ui`;x.textAlign='center';x.textBaseline='top';x.fillText(n.t.symbol,n.x,n.y+n.r*1.5+2);
+  if(n.baby){x.fillStyle='#ffe9a8';x.fillText('🐣 New born',n.x,n.y+n.r*1.5+2+12*K)}
+  if(n.rank){dot(x,n.x-n.r,n.y-n.r,8,['#ffd166','#d9dee6','#e0965c'][n.rank-1]||'#eafcff');x.fillStyle='#02111f';x.font='700 10px system-ui';x.textBaseline='middle';x.fillText(n.rank,n.x-n.r,n.y-n.r)}
   if(risks(n.t).length){x.font='14px system-ui';x.textBaseline='middle';x.fillStyle='#ffd166';x.fillText('⚠',n.x+n.r,n.y-n.r)}
 });
  flows=flows.filter(f=>now-f.start<1400);flows.forEach(f=>{const n=nodes.find(n=>low(n.t.address)===f.a);if(!n)return;const p=(now-f.start)/1400;for(let k=0;k<3;k++)dot(x,n.x+(k-1)*7,n.y+(f.buy?(1-p)*55:p*55)+k*5,3,f.buy?'#8ff7e8':'#ff8a80')});
  bursts.filter(f=>now-f.start<1800).forEach(f=>{const n=nodes.find(n=>low(n.t.address)===f.a);if(!n)return;const p=(now-f.start)/1800;x.strokeStyle=f.buy?'#8ff7e8':'#ff8a80';x.lineWidth=4*(1-p);x.beginPath();x.arc(n.x,n.y,n.r+p*50,0,7);x.stroke()});
- dead.forEach((c,i)=>{const n={t:c,x:42+i*76,y:h-BOT-52+(BASE?Math.sin(now/900+i)*5:0),r:9};x.save();x.translate(n.x,n.y);x.rotate(BASE?Math.sin(now/600+i*2)*.18:0);x.scale(1,-1);x.translate(-n.x,-n.y);turtle(x,n,1,0,0,'#5c666b');x.restore();
+ dead.forEach((c,i)=>{const n={t:c,x:(42+i*76)*K,y:h-BOT-52+(BASE?Math.sin(now/900+i)*5:0),r:9*K};x.save();x.translate(n.x,n.y);x.rotate(BASE?Math.sin(now/600+i*2)*.18:0);x.scale(1,-1);x.translate(-n.x,-n.y);turtle(x,n,1,0,0,'#5c666b');x.restore();
   x.strokeStyle='#fff';x.lineWidth=1.5;x.beginPath();for(const e of[-1,1]){const px=n.x+21,py=n.y+2+e*3;x.moveTo(px-2,py-2);x.lineTo(px+2,py+2);x.moveTo(px+2,py-2);x.lineTo(px-2,py+2)}x.stroke();
   x.globalAlpha=.55;orb(x,n.x,n.y,n.r,c,'#9aa0a6');x.globalAlpha=1;x.fillStyle='#cbd5d9';x.font='10px system-ui';x.textAlign='center';x.textBaseline='top';x.fillText('☠ '+c.symbol,n.x,n.y+22);const ky=n.y-17;x.fillStyle='#ffd166';x.beginPath();[[-9,0],[-11,-11],[-4,-5],[0,-13],[4,-5],[11,-11],[9,0]].forEach(([a,b])=>x.lineTo(n.x+a,ky+b));x.fill();nodes.push(n)});
+ // MONTRA scans the turtle closest to it, one at a time
+ const living=nodes.filter(n=>!gone(n.t)&&n.x>10&&n.x<w-10),dist=n=>Math.hypot(n.x-hub.x,n.y-hub.y);
+ let aim=living.find(n=>low(n.t.address)===target);
+ if(!aim||now-since>3500){const next=living.filter(n=>low(n.t.address)!==target).sort((a,b)=>dist(a)-dist(b))[0];if(next){aim=next;target=low(next.t.address);since=now}}
+ if(aim){const c=val(aim.t,'change24hPct'),bad=risks(aim.t).length>0||c<0,col=bad?'#ff5252':c==null?'#cfd8dc':'#4cff88',word=bad?'RED':c==null?'NO DATA':'GREEN',done=now-since>900;
+  x.strokeStyle=done?col:'#ffd166';x.lineWidth=3;x.setLineDash([6,7]);x.lineDashOffset=-t*30;x.beginPath();x.moveTo(hub.x,hub.y);x.lineTo(aim.x,aim.y);x.stroke();x.setLineDash([]);
+  x.beginPath();x.arc(aim.x,aim.y,aim.r*1.8+Math.sin(t*6)*3,0,7);x.stroke();
+  x.font=`700 ${11*K}px system-ui`;x.textAlign='center';x.textBaseline='middle';const tx=done?'● '+word:'Scanning…',wd=x.measureText(tx).width+14,ly=aim.y-aim.r*1.8-14*K;
+  x.fillStyle='#02111fdd';x.fillRect(aim.x-wd/2,ly-9*K,wd,18*K);x.fillStyle=done?col:'#ffd166';x.fillText(tx,aim.x,ly)}
  turtle(x,hub,vel<0?-1:1,t,0,'#c9982f');orb(x,hub.x,hub.y,hub.r,montra,'#ffd166');requestAnimationFrame(frame)}
 
 const seen=new Set(),pending=new Map();let es,grace,retry,queue=Promise.resolve();
@@ -227,9 +284,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(es.ready
 
 const bg=()=>{const[x,w,h]=fit($('sky'));sky(x,w,h,0)};addEventListener('resize',bg);bg();
 $('feed').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{$('feed').querySelectorAll('[data-v]').forEach(o=>o.setAttribute('aria-pressed',o===b));$('feed').querySelectorAll('[data-p]').forEach((p,i)=>p.classList.toggle('show',i===+b.dataset.v))});
-function openSheet(id){for(const k of['coins','feed','detail','story'])$(k).classList.toggle('open',k===id);$('x').hidden=!id}
+function openSheet(id){for(const k of['coins','feed','detail','story','race'])$(k).classList.toggle('open',k===id);$('x').hidden=!id}
 $('x').onclick=()=>openSheet();
-$('dock').querySelectorAll('button').forEach(b=>b.onclick=()=>{const o=b.dataset.o;if(o==='coins')return openSheet('coins');if(o==='story'){page=0;story();return openSheet('story')}openSheet('feed');$('feed').querySelector(`[data-v="${o}"]`).click()});
+$('dock').querySelectorAll('button').forEach(b=>b.onclick=()=>{const o=b.dataset.o;if(o==='coins')return openSheet('coins');if(o==='race'){raceMenu();return openSheet('race')}if(o==='story'){page=0;story();return openSheet('story')}openSheet('feed');$('feed').querySelector(`[data-v="${o}"]`).click()});
 const PAGES=[
 ['🐢 A quiet ocean',['Every coin here rides on the back of a turtle.','Some are big, some are tiny. Some swim near the light, and some are slowly drifting down.']],
 ['🌊 Why an ocean?',['Money moves like water. It comes in, it goes out, and it rarely sits still.','A turtle near the top has more money coming in. A turtle near the bottom is seeing it leave.']],
@@ -240,6 +297,19 @@ const PAGES=[
 let page=0;
 function story(){const[h,l]=PAGES[page];$('story').innerHTML=`<h3>${h}</h3>${l.map(v=>`<p>${v}</p>`).join('')}<div class="row"><button id="prev"${page?'':' disabled style="opacity:.3"'}>Back</button><small class="dim">${page+1} of ${PAGES.length}</small><button id="next">${page<PAGES.length-1?'Next':'Start again'}</button></div>`;
  $('prev').onclick=()=>{if(page){page--;story()}};$('next').onclick=()=>{page=(page+1)%PAGES.length;story()}}
+let raceId=0;
+function raceMenu(){raceId++;const vol=c=>+val(c,'volume24hUsd')||0,r=orbit.filter(c=>!gone(c)).sort((a,b)=>vol(b)-vol(a)).slice(0,5),el=$('race');
+ if(r.length<2){el.innerHTML='<h2>🏁 Turtle Race</h2><p>The turtles aren’t here yet. Try again in a moment.</p>';return}
+ el.innerHTML=`<h2>🏁 Turtle Race</h2><p>Pick your turtle. More real 24h volume gives a small head start in speed, and your taps do the rest. Just for fun, no money involved.</p>${r.map((c,i)=>`<button class="row" data-i="${i}"><span>${icon(c)}#${i+1} ${esc(c.symbol)}</span><span>${usd(val(c,'volume24hUsd'))}</span></button>`).join('')}<p class="dim">Your wins: ${+load('wins')||0}</p>`;
+ el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>race(r,+b.dataset.i))}
+function race(r,me){const id=++raceId,el=$('race'),at=r.map(()=>0);let boost=0,prev=performance.now();
+ el.innerHTML=`<h2>🏁 You’re ${esc(r[me].symbol)}</h2>${r.map((c,i)=>`<div style="position:relative;height:30px;border-bottom:1px dashed var(--line)${i===me?';background:#ffd16622':''}"><span class="lane" style="position:absolute;left:0;top:6px;white-space:nowrap"><span style="display:inline-block;transform:scaleX(-1);filter:hue-rotate(${i*65}deg)">🐢</span> <small>${esc(c.symbol)}</small></span></div>`).join('')}<button id="go" style="width:100%;margin-top:12px;padding:18px;touch-action:manipulation">Tap fast to swim!</button>`;
+ $('go').onpointerdown=()=>boost=Math.min(6,boost+1);const lanes=el.querySelectorAll('.lane'),top=Math.max(...r.map(c=>Math.log10(10+(+val(c,'volume24hUsd')||0))));
+ (function step(now){if(id!==raceId||!el.classList.contains('open'))return;const dt=Math.max(0,Math.min(.05,(now-prev)/1000));prev=now;boost=Math.max(0,boost-dt*4);
+  r.forEach((c,i)=>{const edge=Math.log10(10+(+val(c,'volume24hUsd')||0))/top;at[i]+=dt*(2.4+edge*.6+Math.random()*1.6+(i===me?boost*.45:0));lanes[i].style.left=Math.min(78,at[i]/100*78)+'%'});
+  if(Math.max(...at)<100)return requestAnimationFrame(step);
+  const place=at.filter(v=>v>at[me]).length+1;if(place===1)save('wins',(+load('wins')||0)+1);
+  $('go').outerHTML=`<p style="margin-top:12px"><b>${place===1?'👑 You won!':'You finished #'+place+'. So close, try again.'}</b></p><button id="again">Race again</button>`;$('again').onclick=raceMenu})(prev)}
 let fetched=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-fetched>300000)refresh()});
 tokens.forEach(remember);remember(montra);if(tokens.length)renderList();if(load('stats'))stats(load('stats'));setLogo();
 addEventListener('resize',draw);requestAnimationFrame(frame);tabs();refresh().then(history);setTimeout(loop,tokens.length?300000:15000);connect();setTimeout(poll,5000);
