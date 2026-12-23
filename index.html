@@ -17,24 +17,36 @@ button[aria-pressed=true]{background:var(--mint);color:var(--bg-alt)}:focus-visi
 #detail code{display:block;word-break:break-all;font-size:12px;margin:8px 0}#chart{width:100%;height:220px;display:block;margin-top:8px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}a{color:var(--mint)}
 .tabs{display:flex;gap:6px;overflow:auto;margin-bottom:8px}.star{color:#ffd166;padding:0 6px;font-size:17px}.bar{height:6px;border-radius:3px;background:var(--coral);width:100%;overflow:hidden}.bar i{display:block;height:100%;background:var(--mint)}#toast{position:fixed;left:12px;right:12px;bottom:16px;max-width:420px;margin:auto;background:#1b1f42;border:1px solid #ffd166;border-radius:12px;padding:12px;z-index:5}select{background:var(--bg-alt);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:4px}#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stats span{background:#11142be6;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12px}.stats b{display:block;margin:0;font-size:17px}
-#feed [data-p]{display:none}#feed [data-p].show{display:block}#feed .tabs button{flex:1;white-space:nowrap}#feed .list{max-height:360px;margin-top:8px}.row{min-height:46px;border-radius:10px}.list{scrollbar-width:thin}</style></head><body><canvas id="sky" aria-hidden="true"></canvas>
+#feed [data-p]{display:none}#feed [data-p].show{display:block}#feed .tabs button{flex:1;white-space:nowrap}#feed .list{max-height:360px;margin-top:8px}.row{min-height:46px;border-radius:10px}.list{scrollbar-width:thin}body{overflow:hidden}[hidden]{display:none!important}main,main>div{display:contents!important}
+header{position:fixed;inset:0 0 auto;z-index:2;pointer-events:none}#conn{display:none}#upd{font-size:12px;color:var(--dim)}
+#space{background:none;border:0;padding:0}#space h2{display:none}#map{position:fixed;inset:0;width:100%;height:100dvh;max-height:none;aspect-ratio:auto;border-radius:0;z-index:0}
+#coins,#feed,#detail{display:none;position:fixed;left:8px;right:8px;bottom:68px;height:62dvh;max-width:520px;margin:auto;overflow:auto;z-index:3}
+#coins.open,#feed.open,#detail.open{display:block}#coins .list,#feed .list{max-height:calc(62dvh - 150px)}#feed>.tabs{display:none}
+#dock{position:fixed;left:8px;right:8px;bottom:10px;max-width:520px;margin:auto;display:flex;gap:6px;z-index:4}#dock button{flex:1;padding:12px 2px;border-radius:24px;background:#171b3ae6;font-size:13px}
+#x{position:fixed;right:16px;bottom:calc(62dvh + 74px);z-index:4;border-radius:20px}#toast{bottom:76px}#dock button{background:none;border:0;border-radius:12px;padding:0;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;text-shadow:0 1px 4px #000;animation:bob 3.5s ease-in-out infinite alternate}
+#dock button::before{content:"";width:36px;height:36px;border-radius:50%;box-shadow:inset -9px -7px 12px #000b,0 0 12px #8be9ff55;background:radial-gradient(circle at 30% 35%,#3f9b58 0 14%,#0000 16%),radial-gradient(circle at 62% 62%,#3f9b58 0 18%,#0000 20%),#2f7fd6}
+#dock button:nth-child(2){animation-delay:-.9s}#dock button:nth-child(3){animation-delay:-1.8s}#dock button:nth-child(4){animation-delay:-2.7s}
+#dock button:nth-child(2)::before{background:repeating-linear-gradient(170deg,#e6c29a 0 5px,#a06a40 5px 8px,#d9ac7c 8px 12px)}
+#dock button:nth-child(3)::before{background:radial-gradient(circle at 60% 40%,#7a2a12 0 14%,#0000 17%),radial-gradient(circle at 38% 68%,#7a2a12 0 10%,#0000 13%),#d9683f}
+#dock button:nth-child(4)::before{background:radial-gradient(circle at 35% 35%,#8a877f 0 11%,#0000 13%),radial-gradient(circle at 65% 60%,#8a877f 0 15%,#0000 17%),radial-gradient(circle at 40% 75%,#8a877f 0 7%,#0000 9%),#d8d6cf}
+@keyframes bob{from{transform:translateY(2px)}to{transform:translateY(-7px)}}@media(prefers-reduced-motion:reduce){#dock button{animation:none}}</style></head><body><canvas id="sky" aria-hidden="true"></canvas>
 <header><img id="logo" alt="MONTRA logo"><h1>MONTRA Flow</h1><span id="conn" role="status">Connecting</span>
-<div class="stats"><span>24h volume<b id="vol">–</b></span><span>24h swaps<b id="swaps">–</b></span><span>MONTRA<b id="mp">–</b></span></div></header>
+<span id="upd">Updates every 5 min</span><div class="stats"><span>24h volume<b id="vol">–</b></span><span>24h swaps<b id="swaps">–</b></span><span>MONTRA<b id="mp">–</b></span></div></header>
 <main><div style="display:grid;gap:12px;min-width:0;align-content:start">
-<section><h2>Coin map</h2><canvas id="map" aria-label="Orbiting tokens. Drag to spin, tap to open. The token list offers the same selection."></canvas></section>
+<section id="space"><h2>Coin map</h2><canvas id="map" aria-label="Orbiting tokens. Drag to spin, tap to open. The token list offers the same selection."></canvas></section>
 <section id="detail" hidden></section></div>
 <div style="display:grid;gap:12px;min-width:0;align-content:start">
-<section><h2>Tokens</h2><input id="q" type="search" placeholder="Symbol, name or address" aria-label="Search tokens"><div class="tabs" id="tabs"></div><div id="list" class="list"><p class="dim">Loading tokens…</p></div></section>
+<section id="coins"><h2>Coins</h2><input id="q" type="search" placeholder="Symbol, name or address" aria-label="Search tokens"><div class="tabs" id="tabs"></div><div id="list" class="list"><p class="dim">Loading tokens…</p></div></section>
 <section id="feed"><div class="tabs"><button data-v="0" aria-pressed="true">Money flow</button><button data-v="1" aria-pressed="false">Big trades</button><button data-v="2" aria-pressed="false">Live trades</button></div><div data-p class="show"><p class="dim">Buys and sells from recent trades</p><div id="money" class="list"><p class="dim">Loading…</p></div></div>
 <div data-p><label class="dim">Alert me above <select id="min"><option value="500">$500</option><option value="1000" selected>$1,000</option><option value="5000">$5,000</option></select></label><div id="whales" class="list"><p class="dim">No big trades yet.</p></div></div>
-<div data-p><div id="trades" class="list"><p class="dim">Waiting for the next trade…</p></div></div></section></div></main><div id="toast" role="status" hidden></div>
+<div data-p><div id="trades" class="list"><p class="dim">Waiting for the next trade…</p></div></div></section></div></main><nav id="dock"><button data-o="coins">Coins</button><button data-o="0">Money flow</button><button data-o="1">Big trades</button><button data-o="2">Live trades</button></nav><button id="x" hidden>Close</button><div id="toast" role="status" hidden></div>
 <script>
 const API='https://api.montramarkets.xyz',MONTRA='0x063f7cc5339f92a5fd7baf3d22233044fda1f327';
 const $=id=>document.getElementById(id),low=s=>String(s||'').toLowerCase();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const load=k=>{try{return JSON.parse(localStorage.getItem('mf:'+k))}catch{return null}};
 const save=(k,v)=>{try{localStorage.setItem('mf:'+k,JSON.stringify(v))}catch{}};
-const get=async p=>{let err;for(const base of ['/api',API+'/api']){try{const r=await fetch(base+p,{signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}catch(e){err=e}}throw err};
+const get=async p=>{let err;for(const[i,base]of ['/api',API+'/api','/api',API+'/api'].entries()){if(i===2)await new Promise(z=>setTimeout(z,1500));try{const r=await fetch(base+p,{signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}catch(e){err=e}}throw err};
 const src=u=>{if(!u)return'';u=u.trim();const c=u.replace(/^ipfs:\/\/(ipfs\/)?/i,'');if(c!==u||/^(Qm\w{44}|bafy[a-z2-7]{50,})$/.test(u))return'https://ipfs.io/ipfs/'+c;return new URL(u,API).href};
 const icon=t=>t?.imageUrl?`<img class="ic" src="${esc(src(t.imageUrl))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:'<span class="ic"></span>';
 function fmt(n){if(n==null||n===''||!isFinite(n))return'–';n=+n;const a=Math.abs(n);
@@ -64,7 +76,7 @@ let timer;$('q').oninput=()=>{renderList();clearTimeout(timer);timer=setTimeout(
  if(q===$('q').value.trim()){found=r;r.forEach(remember);renderList()}}catch{}},350)};
 $('list').onclick=e=>{const st=e.target.closest('[data-s]');if(st)return star(st.dataset.s);const b=e.target.closest('[data-a]');if(b)select(b.dataset.a)};
 
-async function refresh(){
+async function refresh(){fetched=Date.now();
  const [a,s,m,n]=await Promise.allSettled([get('/tokens?sort=volume&limit=100'),get('/stats'),get('/tokens/'+MONTRA),get('/tokens?sort=new&limit=30')]);
  if(n.value?.tokens){fresh=n.value.tokens;save('new',fresh);fresh.forEach(remember)}
  for(const a of watch)if(!by.has(a))await card(a);
@@ -74,16 +86,16 @@ async function refresh(){
  if(m.value?.address){montra=m.value;save('montra',montra);remember(montra);setLogo()}
  if(sel)detailInfo()}
 function stats(s){$('vol').textContent=usd(s.volume24hUsd);$('swaps').textContent=fmt(s.swaps24h).replace(/\.00$/,'')}
-async function loop(){if(!document.hidden)await refresh();setTimeout(loop,15000)}
+async function loop(){if(!document.hidden)await refresh();setTimeout(loop,tokens.length?300000:15000)}
 
-function select(a){const t=by.get(low(a));if(!t)return;sel=t;const d=$('detail');d.hidden=false;
+function select(a){const t=by.get(low(a));if(!t)return;sel=t;const d=$('detail');d.hidden=false;openSheet('detail');
  d.innerHTML=`<h2>${esc(t.name||t.symbol)} (${esc(t.symbol)})</h2><div id="info" class="grid"></div><code>${esc(t.address)}</code>
  <button id="fav">${watch.has(low(t.address))?'★ Saved':'☆ Save'}</button> <button id="copy">Copy address</button> <a href="https://montramarkets.xyz/token/${encodeURIComponent(t.address)}" target="_blank" rel="noopener">Trade on Montra</a>
  <div style="margin-top:10px">${['15m','1h','4h'].map(x=>`<button data-tf="${x}" aria-pressed="${x===tf}">${x}</button>`).join(' ')}</div><canvas id="chart"></canvas><p id="note" class="dim"></p>`;
  $('fav').onclick=()=>star(t.address);
  $('copy').onclick=async e=>{const b=e.target;try{await navigator.clipboard.writeText(t.address);b.textContent='Copied'}catch{b.textContent='Copy failed, select the address above'}setTimeout(()=>b.textContent='Copy address',1800)};
  d.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{tf=b.dataset.tf;d.querySelectorAll('[data-tf]').forEach(x=>x.setAttribute('aria-pressed',x===b));candles()});
- detailInfo();candles();d.scrollIntoView({behavior:'smooth',block:'nearest'})}
+ detailInfo();candles();d.scrollTop=0}
 function detailInfo(){const t=by.get(low(sel.address))||sel,el=$('info');if(!el)return;
  el.innerHTML=[['Price',usd(val(t,'priceUsd'))],['Market cap',usd(val(t,'marketCapUsd'))],['24h volume',usd(val(t,'volume24hUsd'))],['Holders',t.holders??'–']].map(([k,v])=>`<div><span class="dim">${k}</span><br><b>${esc(v)}</b></div>`).join('')}
 let req=0,bars=[];
@@ -96,10 +108,10 @@ function draw(){const c=$('chart');if(!c)return;const[x,w,h]=fit(c);const b=[...
  b.forEach((r,i)=>{const o=r.open*k(r),cl=r.close*k(r),px=i*s+s/2;x.fillStyle=x.strokeStyle=cl>=o?'#8be9ff':'#ff6b6b';x.beginPath();x.moveTo(px,y(r.high*k(r)));x.lineTo(px,y(r.low*k(r)));x.stroke();x.fillRect(px-s*.35,Math.min(y(o),y(cl)),s*.7,Math.max(1,Math.abs(y(o)-y(cl))))});
  x.fillStyle='#9aa0c7';x.font='11px system-ui';const unit=b.every(r=>r.quoteUsd)?'$':'';x.fillText('High '+unit+fmt(hi)+'   Low '+unit+fmt(lo),4,11)}
 
-const map=$('map'),BASE=matchMedia('(prefers-reduced-motion:reduce)').matches?0:.12;
+const TOP=130,BOT=80,mid=h=>(TOP+h-BOT)/2,map=$('map'),BASE=matchMedia('(prefers-reduced-motion:reduce)').matches?0:.12;
 let ang=0,vel=BASE,drag=null,nodes=[],flows=[],last=performance.now();
 const pos=e=>{const r=map.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-const angle=([x,y])=>Math.atan2(y-map.clientHeight/2,x-map.clientWidth/2);
+const angle=([x,y])=>Math.atan2(y-mid(map.clientHeight),x-map.clientWidth/2);
 map.onpointerdown=e=>{map.setPointerCapture(e.pointerId);const p=pos(e);drag={p,a:angle(p),t:e.timeStamp,moved:0};vel=0};
 map.onpointermove=e=>{if(!drag)return;const p=pos(e),a=angle(p);let d=a-drag.a;d=Math.atan2(Math.sin(d),Math.cos(d));
  const dt=Math.max(8,e.timeStamp-drag.t)/1000;drag.moved=Math.max(drag.moved,Math.hypot(p[0]-drag.p[0],p[1]-drag.p[1]));
@@ -108,8 +120,8 @@ map.onpointerup=e=>{if(!drag)return;const[x,y]=pos(e);if(drag.moved<=8){const n=
 map.onpointercancel=()=>{drag=null};
 function orb(x,cx,cy,r,t,color){
  let g=x.createRadialGradient(cx,cy,r*.5,cx,cy,r*2.2);g.addColorStop(0,color+'66');g.addColorStop(1,color+'00');x.fillStyle=g;x.beginPath();x.arc(cx,cy,r*2.2,0,7);x.fill();
- x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.fillStyle='#11142b';x.fill();x.clip();const i=img(t?.imageUrl);
- if(i?.complete&&i.naturalWidth)x.drawImage(i,cx-r,cy-r,r*2,r*2);else{x.fillStyle='#eef0ff';x.font=`600 ${r*.55}px system-ui`;x.textAlign='center';x.textBaseline='middle';x.fillText(String(t?.symbol||'MONTRA').slice(0,4),cx,cy)}
+ x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.fillStyle='#11142b';x.fill();x.clip();const hubNode=t===montra,i=hubNode?img(t?.imageUrl):null;
+ if(i?.complete&&i.naturalWidth)x.drawImage(i,cx-r,cy-r,r*2,r*2);else{const y=String(t?.symbol||'MONTRA'),name=y.length>8?y.slice(0,7)+'…':y;x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='700 10px system-ui';const f=Math.min(r*.6,10*r*1.75/x.measureText(name).width);x.font=`700 ${f}px system-ui`;x.fillText(name,cx,cy)}
  g=x.createRadialGradient(cx-r*.4,cy-r*.55,0,cx-r*.4,cy-r*.55,r*1.1);g.addColorStop(0,'#ffffff77');g.addColorStop(.45,'#ffffff10');g.addColorStop(1,'#ffffff00');x.fillStyle=g;x.fillRect(cx-r,cy-r,r*2,r*2);x.restore();
  x.strokeStyle=color;x.lineWidth=1.5;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke()}
 const stars=Array.from({length:240},()=>[Math.random(),Math.random(),Math.random()]);
@@ -121,69 +133,9 @@ function galaxy(x,w,h,now){const t=BASE?now/1000:0,R=Math.max(w,h)*.55;x.save();
  dust.forEach(([d,a,c])=>{const q=a+t*.05;x.globalAlpha=.85-d*.5;x.fillStyle=c<.33?'#8be9ff':c<.66?'#d9b8ff':'#ffd9ec';x.fillRect(Math.cos(q)*d*R,Math.sin(q)*d*R,1+c*2,1+c*2)});x.restore();x.globalAlpha=1}
 function planets(x,w,h,now){const s=Math.min(w,h),t=BASE?now/1000:0;
  const at=(px,py,k,sp,ph)=>[s*px+Math.cos(t*sp+ph)*s*k,(py<0?h+s*py:s*py)+Math.sin(t*sp+ph)*s*k];
- let[a,b]=at(0,.1,0,0,0);a=w-s*.11+Math.cos(t*.5)*s*.04;b+=Math.sin(t*.5)*s*.04;ball(x,a,b,s*.06,'#fffbe8','#b9b4a0');ball(x,a-s*.015,b-s*.012,s*.013,'#c9c4b0','#aaa590');
- [a,b]=at(.13,.13,.045,.6,1);ball(x,a,b,s*.048,'#ffd9a0','#8a3f1d');x.strokeStyle='#e8c48acc';x.lineWidth=3;x.beginPath();x.ellipse(a,b,s*.088,s*.02,-.35,0,7);x.stroke();
- [a,b]=at(.11,-.11,.05,.8,2);ball(x,a,b,s*.042,'#8fd0ff','#1b3a8a');ball(x,a+Math.cos(t*2)*s*.075,b+Math.sin(t*2)*s*.03,s*.012,'#eee','#888');
- ball(x,w-s*.11+Math.cos(t*.9+3)*s*.05,h-s*.09+Math.sin(t*.9+3)*s*.05,s*.03,'#ff9b7a','#7a1f2b')}
-function space(x,w,h,now){const t=BASE?now/1000:3,s=Math.min(w,h);x.lineCap='round';
- for(let i=0;i<4;i++){const p=(t*.3+i*.27)%1,px=((i*.31+.25)%1)*w+80-p*w*.5,py=p*h*1.1-30,g=x.createLinearGradient(px,py,px+34,py-44);g.addColorStop(0,'#ffe9b0');g.addColorStop(1,'#ff7a3000');x.strokeStyle=g;x.lineWidth=2.5;x.beginPath();x.moveTo(px,py);x.lineTo(px+34,py-44);x.stroke();ball(x,px,py,3.5,'#fff','#c8763a')}
- x.save();x.translate((t*14)%(w+60)-30,h*.2+Math.sin(t)*6);x.rotate(.25);x.fillStyle='#4f7fd6';x.fillRect(-19,-5,13,10);x.fillRect(6,-5,13,10);x.fillStyle='#d9dce8';x.fillRect(-5,-6,10,12);x.fillRect(-6,-1,12,2);x.restore();
- x.save();x.translate(w-((t*7+120)%(w+80))+40,h-s*.19);x.strokeStyle='#c9cce0';x.lineWidth=1.5;x.beginPath();x.moveTo(0,0);x.lineTo(30,9);x.moveTo(0,0);x.lineTo(-20,15);x.moveTo(0,0);x.lineTo(5,22);x.stroke();x.fillStyle='#b99a55';x.fillRect(-6,-2,12,9);x.fillStyle='#eef0ff';x.beginPath();x.ellipse(0,-6,13,6,0,0,7);x.fill();x.fillStyle='#9aa0c7';x.font='9px system-ui';x.textAlign='center';x.fillText('Voyager',0,32);x.restore()}
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
- if(!drag){ang+=vel*dt;vel=BASE+(vel-BASE)*Math.exp(-1.6*dt)}
- const[x,w,h]=fit(map),cx=w/2,cy=h/2,R=Math.min(w,h)*.37,hub=Math.min(w,h)*.095;
- galaxy(x,w,h,now);sky(x,w,h,now);planets(x,w,h,now);space(x,w,h,now);x.lineWidth=1;for(let i=0;i<3;i++){const p=(now/2800+i/3)%1;x.strokeStyle=`rgba(151,252,228,${(1-p)*.4})`;x.beginPath();x.arc(cx,cy,hub+p*(R-hub)*1.25,0,7);x.stroke()}
- const n=orbit.length,caps=[7,11,14];
- nodes=orbit.map((t,i)=>{const k=i<7?0:i<18?1:2,first=[0,7,18][k],count=Math.min(caps[k],n-first),a=ang*[1,.75,.55][k]+(i-first)*2*Math.PI/count+k*.3,v=Math.log10(1+(val(t,'volume24hUsd')||0));
-  return{t,x:cx+Math.cos(a)*w*[.23,.34,.44][k],y:cy+Math.sin(a)*h*[.18,.31,.44][k],r:Math.min(w,h)*(.024+Math.min(v,7)*.0028)}});
- nodes.forEach(n=>{x.lineWidth=1;x.strokeStyle='#2a2f5c';x.beginPath();x.moveTo(cx,cy);x.lineTo(n.x,n.y);x.stroke()});
- flows=flows.filter(f=>now-f.start<1400);flows.forEach(f=>{const n=nodes.find(n=>low(n.t.address)===f.a);if(!n)return;let p=(now-f.start)/1400;if(f.buy)p=1-p;x.fillStyle=f.buy?'#8be9ff':'#ff6b6b';x.beginPath();x.arc(cx+(n.x-cx)*p,cy+(n.y-cy)*p,4,0,7);x.fill()});
- nodes.forEach(n=>{orb(x,n.x,n.y,n.r,n.t,n.t.change24hPct<0?'#ff6b6b':'#8be9ff');x.fillStyle='#eef0ff';x.font='10px system-ui';x.textAlign='center';x.textBaseline='top';x.fillText(n.t.symbol,n.x,n.y+n.r+4)});
- bursts=bursts.filter(f=>now-f.start<1800);bursts.forEach(f=>{const n=nodes.find(n=>low(n.t.address)===f.a);if(!n)return;const p=(now-f.start)/1800;x.strokeStyle=f.buy?'#8be9ff':'#ff6b6b';x.lineWidth=4*(1-p);x.beginPath();x.arc(n.x,n.y,n.r+p*60,0,7);x.stroke()});
- orb(x,cx,cy,hub,montra,'#8be9ff');requestAnimationFrame(frame)}
-
-const seen=new Set(),pending=new Map();let es,grace,retry,queue=Promise.resolve();
-function card(a){if(by.has(a))return by.get(a);if(!pending.has(a))pending.set(a,get('/tokens/'+a).then(t=>(remember(t),t)).catch(()=>null).finally(()=>pending.delete(a)));return pending.get(a)}
-const money=new Map();let bursts=[],hide;
-function moneyDraw(){const l=[...money.values()].sort((a,b)=>b.b+b.s-a.b-a.s).slice(0,10);if(!l.length)return;
- $('money').innerHTML=l.map(m=>{const net=m.b-m.s;return`<button class="row" data-a="${esc(m.a)}" style="display:block"><b>${esc(m.sym)}</b> <span class="${net<0?'down':'up'}">${net<0?'Out':'In'} $${fmt(Math.abs(net))}</span><div class="bar"><i style="width:${m.b/(m.b+m.s)*100}%"></i></div><small>Buy $${fmt(m.b)} / Sell $${fmt(m.s)}</small></button>`}).join('')}
-for(const id of['money','whales'])$(id).onclick=e=>{const b=e.target.closest('[data-a]');if(b)select(b.dataset.a)};
-function track(t,a,buy,amt,old){const v=amt*t?.quote?.usd;if(!(v>0)||!priced(t))return;
- const m=money.get(a)||{a,sym:t.symbol,b:0,s:0};m[buy?'b':'s']+=v;money.set(a,m);moneyDraw();
- if(v<+$('min').value)return;const text=`${buy?'Big buy':'Big sell'}: ${esc(t.symbol)} $${fmt(v)}`;
- const el=$('whales');el.querySelector('p')?.remove();el.insertAdjacentHTML('afterbegin',`<button class="row ${buy?'up':'down'}" data-a="${esc(a)}">${text}</button>`);while(el.children.length>20)el.lastChild.remove();
- if(!old){bursts.push({a,buy,start:performance.now()});$('toast').textContent=text.replace(/&#(\d+);/g,(_,c)=>String.fromCharCode(c));$('toast').hidden=false;clearTimeout(hide);hide=setTimeout(()=>$('toast').hidden=true,4000)}}
-async function history(){for(const t of tokens.filter(t=>low(t.address)!==MONTRA).slice(0,10)){const a=low(t.address);
- try{const x=await get('/tokens/'+a+'/trades?limit=50');for(const d of[...x.trades].reverse()){const h={...d,token:a};queue=queue.then(()=>trade(h,true)).catch(()=>{})}}catch{}
- await new Promise(z=>setTimeout(z,400))}}
-async function trade(d,old){const a=low(d.token);if(!/^0x[0-9a-f]{40}$/.test(a))return;const id=d.id??JSON.stringify(d);if(seen.has(id))return;seen.add(id);if(seen.size>1000)seen.delete(seen.values().next().value);
- const t=await card(a),dec=t?.quote?.decimals,amt=dec!=null&&d.quoteAmount!=null?Number(d.quoteAmount)/10**dec:null;
- track(t,a,!!d.isBuy,amt,old);if(!old)flows.push({a,buy:!!d.isBuy,start:performance.now()});if(flows.length>60)flows.shift();
- const el=$('trades');el.querySelector('p')?.remove();const b=document.createElement('button');b.className='row';b.onclick=()=>t&&select(a);
- b.innerHTML=`<span class="${d.isBuy?'up':'down'}">${icon(t)}${d.isBuy?'Buy':'Sell'} <b>${esc(t?.symbol||a.slice(0,8)+'…')}</b></span><span>${fmt(amt)} <small>${esc(t?.quote?.symbol)}</small></span>`;
- el.prepend(b);while(el.children.length>40)el.lastChild.remove()}
-function status(text,c){$('conn').textContent=text;$('conn').className=c}
-let fails=0,cursor=0,heard=0;
-function connect(){clearTimeout(retry);es?.close();heard=Date.now();
- const base=fails%4===3?'':API; // every 4th failed try goes through the Netlify proxy
- es=new EventSource(base+'/api/stream'+(cursor?'?after='+cursor:''));
- es.onopen=()=>{fails=0;heard=Date.now();clearTimeout(grace);grace=null;status('Live','on')};
- es.onerror=()=>{es.close();grace??=setTimeout(()=>{if($('conn').textContent!=='Live (slow)')status('Reconnecting','off')},4000);clearTimeout(retry);retry=setTimeout(connect,Math.min(15000,1000*2**fails++))};
- es.addEventListener('trade',e=>{heard=Date.now();try{const d=JSON.parse(e.data);if(Number.isSafeInteger(d.id))cursor=Math.max(cursor,d.id);queue=queue.then(()=>trade(d)).catch(()=>{})}catch{}})}
-setInterval(()=>{if(!document.hidden&&Date.now()-heard>90000)connect()},15000);
-let turn=0;
-async function poll(){ // backup while the stream is down
- if(!document.hidden&&es.readyState!==1&&orbit.length){
-  const batch=[0,1,2,3].map(()=>low(orbit[turn++%orbit.length].address));
-  const res=await Promise.allSettled(batch.map(a=>get('/tokens/'+a+'/trades?limit=5')));
-  let ok=false;res.forEach((x,i)=>{if(!x.value?.trades)return;ok=true;[...x.value.trades].reverse().forEach(d=>{queue=queue.then(()=>trade({...d,token:batch[i]})).catch(()=>{})})});
-  if(ok&&es.readyState!==1)status('Live (slow)','on')}
- setTimeout(poll,8000)}
-addEventListener('online',connect);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(es.readyState!==1||Date.now()-heard>30000))connect()});
-
-const bg=()=>{const[x,w,h]=fit($('sky'));sky(x,w,h,0)};addEventListener('resize',bg);bg();
-$('feed').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{$('feed').querySelectorAll('[data-v]').forEach(o=>o.setAttribute('aria-pressed',o===b));$('feed').querySelectorAll('[data-p]').forEach((p,i)=>p.classList.toggle('show',i===+b.dataset.v))});
-tokens.forEach(remember);remember(montra);if(tokens.length)renderList();if(load('stats'))stats(load('stats'));setLogo();
-addEventListener('resize',draw);requestAnimationFrame(frame);tabs();refresh().then(history);setTimeout(loop,15000);connect();setTimeout(poll,5000);
-</script></body></html>
+ let[a,b]=at(0,.1,0,0,0);a=w-s*.11+Math.cos(t*.5)*s*.04;b+=Math.sin(t*.5)*s*.04;world(x,a,b,s*.065,'moon',t);
+ [a,b]=at(.13,.13,.045,.6,1);world(x,a,b,s*.052,'gas',t);x.strokeStyle='#e8c48acc';x.lineWidth=3;x.beginPath();x.ellipse(a,b,s*.092,s*.022,-.35,-.2,Math.PI+.2);x.stroke();
+ [a,b]=at(.11,-.11,.05,.8,2);world(x,a,b,s*.048,'earth',t);ball(x,a+Math.cos(t*2)*s*.075,b+Math.sin(t*2)*s*.03,s*.012,'#eee','#888');
+ world(x,w-s*.11+Math.cos(t*.9+3)*s*.05,h-s*.09+Math.sin(t*.9+3)*s*.05,s*.036,'mars',t)}
+function world(x,px,py,r,type,t){const C={gas:['#d9b38c','#8a5a35'],earth:['#2f7fd6','#0b2a66'],mars:['#d9683f','#6b2410'],moon:['#d8d6cf','#77756f']}[type];
+ x.save();x.beginPath();x.arc(px,py,r,0
