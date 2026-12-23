@@ -38,13 +38,17 @@ header{position:fixed;inset:0 0 auto;z-index:2;pointer-events:none}#conn{display
 #logo{filter:invert(1)}
 @media(min-width:700px){#coins,#feed,#detail,#story,#race{left:auto;right:16px;top:96px;bottom:100px;width:400px;height:auto;margin:0}#x{top:104px;bottom:auto;right:32px;z-index:4}#story{padding-top:56px}#dock{max-width:640px}#dock button{font-size:14px}#dock button::before{width:44px;height:44px}}
 /* chhote panels */
-#coins,#feed,#detail,#story,#race{height:auto;max-height:44dvh;max-width:360px;font-size:13px;line-height:1.45;padding:12px}
-#coins .list,#feed .list{max-height:calc(44dvh - 110px)}
+#coins,#feed,#detail,#story,#race{height:auto;max-height:40dvh;max-width:340px;font-size:13px;line-height:1.45;padding:12px}
+#coins .list,#feed .list{max-height:calc(40dvh - 110px)}
 #story h3{font-size:15px;margin-bottom:6px}#story p{margin-bottom:8px}#race h2,#detail h2{font-size:14px}
 #chart{height:130px}.grid{gap:4px}.row{min-height:36px}#go{padding:10px!important}
 #x{bottom:auto;top:auto;font-size:12px;padding:3px 10px}
-@media(max-width:699px){#x{bottom:calc(44dvh + 74px)}#coins,#feed,#detail,#story,#race{height:44dvh}}
+@media(max-width:699px){#x{bottom:calc(40dvh + 74px)}#coins,#feed,#detail,#story,#race{height:40dvh}}
 @media(min-width:700px){#coins,#feed,#detail,#story,#race{width:320px;bottom:auto;max-height:60dvh}#coins .list,#feed .list{max-height:calc(60dvh - 130px)}#story{padding-top:36px}#x{top:102px;right:24px}}
+.seg{display:flex;gap:4px;margin-bottom:8px}.seg button{flex:1;padding:6px 2px;font-size:12px;white-space:nowrap}
+#dock{max-width:300px}#dock button::before,#dock button:nth-child(n)::before{width:34px;height:34px}
+#coins .list,#feed .list{max-height:calc(40dvh - 110px)}
+@media(min-width:700px){#coins .list,#feed .list{max-height:calc(60dvh - 130px)}}
 </style></head><body><canvas id="sky" aria-hidden="true"></canvas>
 <header><img id="logo" alt="MONTRA logo"><h1>MONTRA Flow</h1><span id="conn" role="status">Connecting</span>
 <div class="stats"><span>24h volume<b id="vol">–</b></span><span>24h swaps<b id="swaps">–</b></span><span>MONTRA<b id="mp">–</b></span></div></header>
@@ -52,10 +56,10 @@ header{position:fixed;inset:0 0 auto;z-index:2;pointer-events:none}#conn{display
 <section id="space"><h2>Coin map</h2><canvas id="map" aria-label="Coins riding turtles. Higher means money coming in. Swipe to swim, tap to open. The token list offers the same selection."></canvas></section>
 <section id="detail" hidden></section></div>
 <div style="display:grid;gap:12px;min-width:0;align-content:start">
-<section id="coins"><h2>Coins</h2><input id="q" type="search" placeholder="Symbol, name or address" aria-label="Search tokens"><div class="tabs" id="tabs"></div><div id="list" class="list"><p class="dim">Finding your coins…</p></div></section>
-<section id="feed"><div class="tabs"><button data-v="0" aria-pressed="true">Money flow</button><button data-v="1" aria-pressed="false">Big trades</button><button data-v="2" aria-pressed="false">Live trades</button></div><div data-p class="show"><p class="dim">See where people are buying and selling</p><div id="money" class="list"><p class="dim">Loading…</p></div></div>
+<section id="coins"><div class="seg"><button data-s2="coins">Coins</button><button data-s2="0">Money flow</button><button data-s2="1">Big trades</button><button data-s2="2">Live trades</button></div><input id="q" type="search" placeholder="Symbol, name or address" aria-label="Search tokens"><div class="tabs" id="tabs"></div><div id="list" class="list"><p class="dim">Finding your coins…</p></div></section>
+<section id="feed"><div class="seg"><button data-s2="coins">Coins</button><button data-s2="0">Money flow</button><button data-s2="1">Big trades</button><button data-s2="2">Live trades</button></div><div class="tabs"><button data-v="0" aria-pressed="true">Money flow</button><button data-v="1" aria-pressed="false">Big trades</button><button data-v="2" aria-pressed="false">Live trades</button></div><div data-p class="show"><p class="dim">See where people are buying and selling</p><div id="money" class="list"><p class="dim">Loading…</p></div></div>
 <div data-p><label class="dim">Tell me about trades over <select id="min"><option value="500">$500</option><option value="1000" selected>$1,000</option><option value="5000">$5,000</option></select></label><div id="whales" class="list"><p class="dim">No big trades yet. We’ll show them here.</p></div></div>
-<div data-p><div id="trades" class="list"><p class="dim">Waiting for someone to trade…</p></div></div></section></div></main><nav id="dock"><button data-o="coins">Coins</button><button data-o="0">Money flow</button><button data-o="1">Big trades</button><button data-o="2">Live trades</button><button data-o="race">Race</button><button data-o="story">Story</button></nav><section id="story"></section><section id="race"></section><button id="x" hidden>Close</button><div id="toast" role="status" hidden></div>
+<div data-p><div id="trades" class="list"><p class="dim">Waiting for someone to trade…</p></div></div></section></div></main><nav id="dock"><button data-o="market">Market</button><button data-o="race">Race</button><button data-o="story">Story</button></nav><section id="story"></section><section id="race"></section><button id="x" hidden>Close</button><div id="toast" role="status" hidden></div>
 <script>let bad='';addEventListener('error',e=>{if(e.message)bad=e.message+' (line '+e.lineno+')'});addEventListener('load',()=>{if(window.ready)return;const p=document.createElement('p');p.style.cssText='position:fixed;top:45%;left:20px;right:20px;text-align:center;z-index:9;color:#ff6b6b';p.textContent='App did not start. '+(bad||'The index.html file is incomplete. Upload the full file again.');document.body.append(p)})</script>
 <script>
 const API='https://api.montramarkets.xyz',MONTRA='0x063f7cc5339f92a5fd7baf3d22233044fda1f327';
@@ -63,7 +67,11 @@ const $=id=>document.getElementById(id),low=s=>String(s||'').toLowerCase();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const load=k=>{try{return JSON.parse(localStorage.getItem('mf:'+k))}catch{return null}};
 const save=(k,v)=>{try{localStorage.setItem('mf:'+k,JSON.stringify(v))}catch{}};
-const get=async p=>{let err;for(const[i,base]of ['/api',API+'/api','/api',API+'/api'].entries()){if(i===2)await new Promise(z=>setTimeout(z,1500));try{const r=await fetch(base+p,{signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}catch(e){err=e}}throw err};
+const BASES=['/api',API+'/api'],inflight=new Map();let pref=0;
+async function fetchApi(p){let err;for(let i=0;i<4;i++){if(i===2)await new Promise(z=>setTimeout(z,1500));const b=(pref+i)%2;
+ try{const r=await fetch(BASES[b]+p,{signal:AbortSignal.timeout(10000)});if(!r.ok)throw Object.assign(Error('HTTP '+r.status),{status:r.status});const j=await r.json();pref=b;return j}
+ catch(e){err=e;if(i&&(e.status===400||e.status===404))break}}throw err}
+const get=p=>{if(!inflight.has(p))inflight.set(p,fetchApi(p).finally(()=>inflight.delete(p)));return inflight.get(p)};
 const src=u=>{if(!u)return'';u=u.trim();const c=u.replace(/^ipfs:\/\/(ipfs\/)?/i,'');if(c!==u||/^(Qm\w{44}|bafy[a-z2-7]{50,})$/.test(u))return'https://ipfs.io/ipfs/'+c;try{return new URL(u,API).href}catch{return''}};
 const icon=t=>t?.imageUrl?`<img class="ic" src="${esc(src(t.imageUrl))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:'<span class="ic"></span>';
 function fmt(n){if(n==null||n===''||!isFinite(n))return'–';n=+n;const a=Math.abs(n);
@@ -109,19 +117,21 @@ let timer;$('q').oninput=()=>{renderList();clearTimeout(timer);timer=setTimeout(
  if(q===$('q').value.trim()){found=r;r.forEach(remember);renderList()}}catch{}},350)};
 $('list').onclick=e=>{const st=e.target.closest('[data-s]');if(st)return star(st.dataset.s);const b=e.target.closest('[data-a]');if(b)select(b.dataset.a)};
 
-async function refresh(){fetched=Date.now();
+let busy=false,pastLoaded=false;
+async function refresh(){if(busy)return;busy=true;try{fetched=Date.now();
  const early=extras([MONTRA,...orbit.map(t=>t.address)]);
  const [a,s,m,n]=await Promise.allSettled([get('/tokens?sort=volume&limit=100'),get('/stats'),get('/tokens/'+MONTRA),get('/tokens?sort=new&limit=30')]);
  if(n.value?.tokens){fresh=n.value.tokens;save('new',fresh);fresh.forEach(remember)}
- for(const a of watch)if(!by.has(a))await card(a);
  if(a.value?.tokens){tokens=a.value.tokens;save('tokens',tokens);tokens.forEach(remember);renderList()}
  else if(!tokens.length)$('list').innerHTML='<p class="down">We can’t reach Montra right now. Trying again in 15 seconds.</p>';
  if(s.value){save('stats',s.value);stats(s.value)}
+ Promise.allSettled([...watch].filter(a=>!by.has(a)).map(card)).then(renderList);
+ if(!pastLoaded&&tokens.length){pastLoaded=true;history()}
  if(m.value?.address){montra=m.value;save('montra',montra);remember(montra);setLogo()}
  await early;await extras([MONTRA,...orbit.map(t=>t.address)]);renderList();
- if(sel)detailInfo()}
+ if(sel)detailInfo()}finally{busy=false}}
 function stats(s){$('vol').textContent=usd(s.volume24hUsd);$('swaps').textContent=fmt(s.swaps24h).replace(/\.00$/,'')}
-async function loop(){if(!document.hidden)await refresh();setTimeout(loop,tokens.length?300000:15000)}
+async function loop(){try{if(!document.hidden)await refresh()}catch(e){console.warn(e)}setTimeout(loop,tokens.length?300000:15000)}
 
 function select(a){const t=by.get(low(a));if(!t)return;sel=t;const d=$('detail');d.hidden=false;openSheet('detail');
  d.innerHTML=`<h2>${esc(t.name||t.symbol)} (${esc(t.symbol)})</h2><div id="scan" aria-live="polite" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px"></div><div id="info" class="grid"></div><code>${esc(t.address)}</code>
@@ -201,7 +211,7 @@ function turtle(x,n,dir,t,i,shell,lk){const skin=lk?lk.skin:'#7bd88f',r=n.r,f=Ma
   else if(lk.p===3){x.strokeStyle=m;x.lineWidth=r*.09;x.beginPath();x.ellipse(0,0,r*1.16,r*1.06,0,0,7);x.stroke()}
   else ring(7,(c,s)=>oval(x,c*r*1.14,s*r*1.04,r*.17,r*.17,0,m))}
  x.restore()}
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;
  if(!drag){ang+=vel*dt;vel=BASE+(vel-BASE)*Math.exp(-1.6*dt)}
  const[x,w,h]=fit(map),t=BASE?now/1000:0,cx=w/2,cy=mid(h),H=h-TOP-BOT,span=w+80,K=Math.min(1.8,Math.max(1,w/520));
  bursts=bursts.filter(f=>now-f.start<6000);sea(x,w,h,t);
@@ -240,7 +250,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   x.beginPath();x.arc(aim.x,aim.y,aim.r*1.8+Math.sin(t*6)*3,0,7);x.stroke();
   x.font=`700 ${11*K}px system-ui`;x.textAlign='center';x.textBaseline='middle';const tx=done?'● '+word:'Scanning…',wd=x.measureText(tx).width+14,ly=aim.y-aim.r*1.8-14*K;
   x.fillStyle='#02111fdd';x.fillRect(aim.x-wd/2,ly-9*K,wd,18*K);x.fillStyle=done?col:'#ffd166';x.fillText(tx,aim.x,ly)}
- turtle(x,hub,vel<0?-1:1,t,0,'#c9982f');orb(x,hub.x,hub.y,hub.r,montra,'#ffd166');requestAnimationFrame(frame)}
+ turtle(x,hub,vel<0?-1:1,t,0,'#c9982f');orb(x,hub.x,hub.y,hub.r,montra,'#ffd166')}
 
 const seen=new Set(),pending=new Map();let es,grace,retry,queue=Promise.resolve();
 function card(a){if(by.has(a))return by.get(a);if(!pending.has(a))pending.set(a,get('/tokens/'+a).then(t=>(remember(t),t)).catch(()=>null).finally(()=>pending.delete(a)));return pending.get(a)}
@@ -261,7 +271,7 @@ async function trade(d,old){const a=low(d.token);if(!/^0x[0-9a-f]{40}$/.test(a))
  track(t,a,!!d.isBuy,amt,old);if(!old)flows.push({a,buy:!!d.isBuy,start:performance.now()});if(flows.length>60)flows.shift();
  const el=$('trades');el.querySelector('p')?.remove();const b=document.createElement('button');b.className='row';b.onclick=()=>t&&select(a);
  b.innerHTML=`<span class="${d.isBuy?'up':'down'}">${icon(t)}${d.isBuy?'Buy':'Sell'} <b>${esc(t?.symbol||a.slice(0,8)+'…')}</b></span><span>${fmt(amt)} <small>${esc(t?.quote?.symbol)}</small></span>`;
- el.prepend(b);while(el.children.length>40)el.lastChild.remove()}
+ const n=Number(d.id)||0;b.dataset.id=n;el.insertBefore(b,[...el.children].find(c=>+c.dataset.id<=n)||null);while(el.children.length>40)el.lastChild.remove()}
 function status(text,c){$('conn').textContent=text;$('conn').className=c}
 let fails=0,cursor=0,heard=0;
 function connect(){clearTimeout(retry);es?.close();heard=Date.now();
@@ -286,7 +296,11 @@ const bg=()=>{const[x,w,h]=fit($('sky'));sky(x,w,h,0)};addEventListener('resize'
 $('feed').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{$('feed').querySelectorAll('[data-v]').forEach(o=>o.setAttribute('aria-pressed',o===b));$('feed').querySelectorAll('[data-p]').forEach((p,i)=>p.classList.toggle('show',i===+b.dataset.v))});
 function openSheet(id){for(const k of['coins','feed','detail','story','race'])$(k).classList.toggle('open',k===id);$('x').hidden=!id}
 $('x').onclick=()=>openSheet();
-$('dock').querySelectorAll('button').forEach(b=>b.onclick=()=>{const o=b.dataset.o;if(o==='coins')return openSheet('coins');if(o==='race'){raceMenu();return openSheet('race')}if(o==='story'){page=0;story();return openSheet('story')}openSheet('feed');$('feed').querySelector(`[data-v="${o}"]`).click()});
+let market='coins';
+function openMarket(o){market=o;document.querySelectorAll('[data-s2]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s2===o));
+ if(o==='coins')return openSheet('coins');openSheet('feed');$('feed').querySelector(`[data-v="${o}"]`).click()}
+document.querySelectorAll('[data-s2]').forEach(b=>b.onclick=()=>openMarket(b.dataset.s2));
+$('dock').querySelectorAll('button').forEach(b=>b.onclick=()=>{const o=b.dataset.o;if(o==='market')return openMarket(market);if(o==='race'){raceMenu();return openSheet('race')}page=0;story();openSheet('story')});
 const PAGES=[
 ['🐢 A quiet ocean',['Every coin here rides on the back of a turtle.','Some are big, some are tiny. Some swim near the light, and some are slowly drifting down.']],
 ['🌊 Why an ocean?',['Money moves like water. It comes in, it goes out, and it rarely sits still.','A turtle near the top has more money coming in. A turtle near the bottom is seeing it leave.']],
@@ -312,6 +326,6 @@ function race(r,me){const id=++raceId,el=$('race'),at=r.map(()=>0);let boost=0,p
   $('go').outerHTML=`<p style="margin-top:12px"><b>${place===1?'👑 You won!':'You finished #'+place+'. So close, try again.'}</b></p><button id="again">Race again</button>`;$('again').onclick=raceMenu})(prev)}
 let fetched=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-fetched>300000)refresh()});
 tokens.forEach(remember);remember(montra);if(tokens.length)renderList();if(load('stats'))stats(load('stats'));setLogo();
-addEventListener('resize',draw);requestAnimationFrame(frame);tabs();refresh().then(history);setTimeout(loop,tokens.length?300000:15000);connect();setTimeout(poll,5000);
+addEventListener('resize',draw);requestAnimationFrame(frame);tabs();refresh().catch(console.warn);setTimeout(loop,tokens.length?300000:15000);connect();setTimeout(poll,5000);
 window.ready=1;
 </script></body></html>
