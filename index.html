@@ -29,9 +29,10 @@ header{position:fixed;inset:0 0 auto;z-index:2;pointer-events:none}#conn{display
 #dock button:nth-child(2)::before{background:repeating-linear-gradient(170deg,#e6c29a 0 5px,#a06a40 5px 8px,#d9ac7c 8px 12px)}
 #dock button:nth-child(3)::before{background:radial-gradient(circle at 60% 40%,#7a2a12 0 14%,#0000 17%),radial-gradient(circle at 38% 68%,#7a2a12 0 10%,#0000 13%),#d9683f}
 #dock button:nth-child(4)::before{background:radial-gradient(circle at 35% 35%,#8a877f 0 11%,#0000 13%),radial-gradient(circle at 65% 60%,#8a877f 0 15%,#0000 17%),radial-gradient(circle at 40% 75%,#8a877f 0 7%,#0000 9%),#d8d6cf}
-@keyframes bob{from{transform:translateY(2px)}to{transform:translateY(-7px)}}@media(prefers-reduced-motion:reduce){#dock button{animation:none}}</style></head><body><canvas id="sky" aria-hidden="true"></canvas>
+@keyframes bob{from{transform:translateY(2px)}to{transform:translateY(-7px)}}@media(prefers-reduced-motion:reduce){#dock button{animation:none}}.stats{max-width:640px}
+@media(min-width:900px){#coins,#feed,#detail{left:auto;right:16px;top:96px;bottom:90px;width:400px;height:auto;margin:0}#coins .list,#feed .list{max-height:calc(100dvh - 300px)}#x{top:104px;bottom:auto;right:32px}.stats{max-width:520px}#dock{max-width:560px}#dock button:hover::before{transform:scale(1.15)}}</style></head><body><canvas id="sky" aria-hidden="true"></canvas>
 <header><img id="logo" alt="MONTRA logo"><h1>MONTRA Flow</h1><span id="conn" role="status">Connecting</span>
-<span id="upd">Updates every 5 min</span><div class="stats"><span>24h volume<b id="vol">–</b></span><span>24h swaps<b id="swaps">–</b></span><span>MONTRA<b id="mp">–</b></span></div></header>
+<div class="stats"><span>24h volume<b id="vol">–</b></span><span>24h swaps<b id="swaps">–</b></span><span>MONTRA<b id="mp">–</b></span></div></header>
 <main><div style="display:grid;gap:12px;min-width:0;align-content:start">
 <section id="space"><h2>Coin map</h2><canvas id="map" aria-label="Orbiting tokens. Drag to spin, tap to open. The token list offers the same selection."></canvas></section>
 <section id="detail" hidden></section></div>
@@ -40,6 +41,7 @@ header{position:fixed;inset:0 0 auto;z-index:2;pointer-events:none}#conn{display
 <section id="feed"><div class="tabs"><button data-v="0" aria-pressed="true">Money flow</button><button data-v="1" aria-pressed="false">Big trades</button><button data-v="2" aria-pressed="false">Live trades</button></div><div data-p class="show"><p class="dim">Buys and sells from recent trades</p><div id="money" class="list"><p class="dim">Loading…</p></div></div>
 <div data-p><label class="dim">Alert me above <select id="min"><option value="500">$500</option><option value="1000" selected>$1,000</option><option value="5000">$5,000</option></select></label><div id="whales" class="list"><p class="dim">No big trades yet.</p></div></div>
 <div data-p><div id="trades" class="list"><p class="dim">Waiting for the next trade…</p></div></div></section></div></main><nav id="dock"><button data-o="coins">Coins</button><button data-o="0">Money flow</button><button data-o="1">Big trades</button><button data-o="2">Live trades</button></nav><button id="x" hidden>Close</button><div id="toast" role="status" hidden></div>
+<script>let bad='';addEventListener('error',e=>{if(e.message)bad=e.message+' (line '+e.lineno+')'});addEventListener('load',()=>{if(window.ready)return;const p=document.createElement('p');p.style.cssText='position:fixed;top:45%;left:20px;right:20px;text-align:center;z-index:9;color:#ff6b6b';p.textContent='App did not start. '+(bad||'The index.html file is incomplete. Upload the full file again.');document.body.append(p)})</script>
 <script>
 const API='https://api.montramarkets.xyz',MONTRA='0x063f7cc5339f92a5fd7baf3d22233044fda1f327';
 const $=id=>document.getElementById(id),low=s=>String(s||'').toLowerCase();
@@ -118,6 +120,9 @@ map.onpointermove=e=>{if(!drag)return;const p=pos(e),a=angle(p);let d=a-drag.a;d
  if(drag.moved>8){ang+=d;vel=Math.max(-8,Math.min(8,d/dt))}drag.a=a;drag.t=e.timeStamp};
 map.onpointerup=e=>{if(!drag)return;const[x,y]=pos(e);if(drag.moved<=8){const n=nodes.find(n=>Math.hypot(n.x-x,n.y-y)<n.r+8);if(n)select(n.t.address);vel=BASE}else if(e.timeStamp-drag.t>100)vel=0;drag=null};
 map.onpointercancel=()=>{drag=null};
+map.addEventListener('wheel',e=>{e.preventDefault();vel=Math.max(-4,Math.min(4,vel+e.deltaY*.004))},{passive:false});
+map.addEventListener('pointermove',e=>{if(drag)return;const[x,y]=pos(e);map.style.cursor=nodes.some(n=>Math.hypot(n.x-x,n.y-y)<n.r)?'pointer':'grab'});
+addEventListener('keydown',e=>{if(e.key==='Escape')openSheet()});
 function orb(x,cx,cy,r,t,color){
  let g=x.createRadialGradient(cx,cy,r*.5,cx,cy,r*2.2);g.addColorStop(0,color+'66');g.addColorStop(1,color+'00');x.fillStyle=g;x.beginPath();x.arc(cx,cy,r*2.2,0,7);x.fill();
  x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.fillStyle='#11142b';x.fill();x.clip();const hubNode=t===montra,i=hubNode?img(t?.imageUrl):null;
@@ -138,4 +143,79 @@ function planets(x,w,h,now){const s=Math.min(w,h),t=BASE?now/1000:0;
  [a,b]=at(.11,-.11,.05,.8,2);world(x,a,b,s*.048,'earth',t);ball(x,a+Math.cos(t*2)*s*.075,b+Math.sin(t*2)*s*.03,s*.012,'#eee','#888');
  world(x,w-s*.11+Math.cos(t*.9+3)*s*.05,h-s*.09+Math.sin(t*.9+3)*s*.05,s*.036,'mars',t)}
 function world(x,px,py,r,type,t){const C={gas:['#d9b38c','#8a5a35'],earth:['#2f7fd6','#0b2a66'],mars:['#d9683f','#6b2410'],moon:['#d8d6cf','#77756f']}[type];
- x.save();x.beginPath();x.arc(px,py,r,0
+ x.save();x.beginPath();x.arc(px,py,r,0,7);x.clip();ball(x,px,py,r,C[0],C[1]);
+ if(type==='gas')for(let i=-5;i<6;i++){x.fillStyle=i%2?'#f3dcc066':'#7a432455';x.beginPath();x.ellipse(px,py+i*r*.19,r*1.15,r*(.05+(i*i%3)*.025),-.2,0,7);x.fill()}
+ else for(let i=0;i<14;i++){const a=((i*.618+t*.04)%1)*2.6-1.3,b=((i*.5698)%1)*1.7-.85,sz=r*(.07+(i%4)*.055),qx=px+Math.sin(a)*r*Math.cos(b),qy=py+Math.sin(b)*r;
+  x.fillStyle={earth:i%4?'#3f9b58cc':'#ffffff77',mars:'#5c1e0e77',moon:'#55534e66'}[type];x.beginPath();x.ellipse(qx,qy,sz*Math.max(.25,Math.cos(a)),sz*(type==='earth'?.6:1),i,0,7);x.fill();
+  if(type==='moon'){x.strokeStyle='#ffffff55';x.lineWidth=.8;x.stroke()}}
+ const g=x.createRadialGradient(px-r*.5,py-r*.5,r*.3,px-r*.2,py-r*.2,r*1.6);g.addColorStop(0,'#0000');g.addColorStop(.55,'#0002');g.addColorStop(1,'#000e');x.fillStyle=g;x.fillRect(px-r,py-r,r*2,r*2);x.restore();
+ if(type==='earth'){x.strokeStyle='#8fd0ff88';x.lineWidth=2;x.beginPath();x.arc(px,py,r+1,0,7);x.stroke()}}
+function rock(x,px,py,r,t){x.save();x.translate(px,py);x.rotate(t*2);x.beginPath();for(let i=0;i<9;i++){const a=i/9*7,q=r*(.7+((i*37)%10)/22);x.lineTo(Math.cos(a)*q,Math.sin(a)*q)}x.closePath();
+ const g=x.createLinearGradient(-r,r,r,-r);g.addColorStop(0,'#ffb057');g.addColorStop(.45,'#7a5c4a');g.addColorStop(1,'#2b211d');x.fillStyle=g;x.fill();x.fillStyle='#0006';x.fillRect(-r*.3,-r*.2,r*.35,r*.3);x.restore()}
+function space(x,w,h,now){const t=BASE?now/1000:3,s=Math.min(w,h);x.lineCap='round';
+ for(let i=0;i<4;i++){const p=(t*.3+i*.27)%1,px=((i*.31+.25)%1)*w+80-p*w*.5,py=p*h*1.1-30,g=x.createLinearGradient(px,py,px+34,py-44);g.addColorStop(0,'#ffe9b0');g.addColorStop(1,'#ff7a3000');x.strokeStyle=g;x.lineWidth=2.5;x.beginPath();x.moveTo(px,py);x.lineTo(px+34,py-44);x.stroke();rock(x,px,py,4+i%3*1.5,t+i)}
+ x.save();x.translate((t*14)%(w+60)-30,h*.2+Math.sin(t)*6);x.rotate(.25);x.fillStyle='#4f7fd6';x.fillRect(-19,-5,13,10);x.fillRect(6,-5,13,10);x.fillStyle='#d9dce8';x.fillRect(-5,-6,10,12);x.fillRect(-6,-1,12,2);x.restore();
+ x.save();x.translate(w-((t*7+120)%(w+80))+40,h-s*.19);x.strokeStyle='#c9cce0';x.lineWidth=1.5;x.beginPath();x.moveTo(0,0);x.lineTo(30,9);x.moveTo(0,0);x.lineTo(-20,15);x.moveTo(0,0);x.lineTo(5,22);x.stroke();x.fillStyle='#b99a55';x.fillRect(-6,-2,12,9);x.fillStyle='#eef0ff';x.beginPath();x.ellipse(0,-6,13,6,0,0,7);x.fill();x.fillStyle='#9aa0c7';x.font='9px system-ui';x.textAlign='center';x.fillText('Voyager',0,32);x.restore()}
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(!drag){ang+=vel*dt;vel=BASE+(vel-BASE)*Math.exp(-1.6*dt)}
+ const[x,w,h]=fit(map),cx=w/2,H=h-TOP-BOT,cy=mid(h),R=Math.min(w,H)*.37,hub=Math.min(w,H,600)*.095;
+ galaxy(x,w,h,now);sky(x,w,h,now);x.save();x.translate(0,TOP);planets(x,w,H,now);space(x,w,H,now);x.restore();x.lineWidth=1;for(let i=0;i<3;i++){const p=(now/2800+i/3)%1;x.strokeStyle=`rgba(151,252,228,${(1-p)*.4})`;x.beginPath();x.arc(cx,cy,hub+p*(R-hub)*1.25,0,7);x.stroke()}
+ const n=orbit.length,caps=[7,11,14];
+ nodes=orbit.map((t,i)=>{const k=i<7?0:i<18?1:2,first=[0,7,18][k],count=Math.min(caps[k],n-first),a=ang*[1,.75,.55][k]+(i-first)*2*Math.PI/count+k*.3,v=Math.log10(1+(val(t,'volume24hUsd')||0));
+  return{t,x:cx+Math.cos(a)*w*[.23,.34,.44][k],y:cy+Math.sin(a)*H*[.18,.31,.44][k],r:Math.min(w,H,600)*(.036+Math.min(v,7)*.0017)}});
+ nodes.forEach(n=>{x.lineWidth=1;x.strokeStyle='#2a2f5c';x.beginPath();x.moveTo(cx,cy);x.lineTo(n.x,n.y);x.stroke()});
+ flows=flows.filter(f=>now-f.start<1400);flows.forEach(f=>{const n=nodes.find(n=>low(n.t.address)===f.a);if(!n)return;let p=(now-f.start)/1400;if(f.buy)p=1-p;x.fillStyle=f.buy?'#8be9ff':'#ff6b6b';x.beginPath();x.arc(cx+(n.x-cx)*p,cy+(n.y-cy)*p,4,0,7);x.fill()});
+ nodes.forEach(n=>{orb(x,n.x,n.y,n.r,n.t,n.t.change24hPct<0?'#ff6b6b':'#8be9ff')});
+ bursts=bursts.filter(f=>now-f.start<1800);bursts.forEach(f=>{const n=nodes.find(n=>low(n.t.address)===f.a);if(!n)return;const p=(now-f.start)/1800;x.strokeStyle=f.buy?'#8be9ff':'#ff6b6b';x.lineWidth=4*(1-p);x.beginPath();x.arc(n.x,n.y,n.r+p*60,0,7);x.stroke()});
+ orb(x,cx,cy,hub,montra,'#8be9ff');requestAnimationFrame(frame)}
+
+const seen=new Set(),pending=new Map();let es,grace,retry,queue=Promise.resolve();
+function card(a){if(by.has(a))return by.get(a);if(!pending.has(a))pending.set(a,get('/tokens/'+a).then(t=>(remember(t),t)).catch(()=>null).finally(()=>pending.delete(a)));return pending.get(a)}
+const money=new Map();let bursts=[],hide;
+function moneyDraw(){const l=[...money.values()].sort((a,b)=>b.b+b.s-a.b-a.s).slice(0,10);if(!l.length)return;
+ $('money').innerHTML=l.map(m=>{const net=m.b-m.s;return`<button class="row" data-a="${esc(m.a)}" style="display:block"><b>${esc(m.sym)}</b> <span class="${net<0?'down':'up'}">${net<0?'Out':'In'} $${fmt(Math.abs(net))}</span><div class="bar"><i style="width:${m.b/(m.b+m.s)*100}%"></i></div><small>Buy $${fmt(m.b)} / Sell $${fmt(m.s)}</small></button>`}).join('')}
+for(const id of['money','whales'])$(id).onclick=e=>{const b=e.target.closest('[data-a]');if(b)select(b.dataset.a)};
+function track(t,a,buy,amt,old){const v=amt*t?.quote?.usd;if(!(v>0)||!priced(t))return;
+ const m=money.get(a)||{a,sym:t.symbol,b:0,s:0};m[buy?'b':'s']+=v;money.set(a,m);moneyDraw();
+ if(v<+$('min').value)return;const text=`${buy?'Big buy':'Big sell'}: ${esc(t.symbol)} $${fmt(v)}`;
+ const el=$('whales');el.querySelector('p')?.remove();el.insertAdjacentHTML('afterbegin',`<button class="row ${buy?'up':'down'}" data-a="${esc(a)}">${text}</button>`);while(el.children.length>20)el.lastChild.remove();
+ if(!old){bursts.push({a,buy,start:performance.now()});$('toast').textContent=text.replace(/&#(\d+);/g,(_,c)=>String.fromCharCode(c));$('toast').hidden=false;clearTimeout(hide);hide=setTimeout(()=>$('toast').hidden=true,4000)}}
+async function history(){for(const t of tokens.filter(t=>low(t.address)!==MONTRA).slice(0,10)){const a=low(t.address);
+ try{const x=await get('/tokens/'+a+'/trades?limit=50');for(const d of[...x.trades].reverse()){const h={...d,token:a};queue=queue.then(()=>trade(h,true)).catch(()=>{})}}catch{}
+ await new Promise(z=>setTimeout(z,400))}}
+async function trade(d,old){const a=low(d.token);if(!/^0x[0-9a-f]{40}$/.test(a))return;const id=d.id??JSON.stringify(d);if(seen.has(id))return;seen.add(id);if(seen.size>1000)seen.delete(seen.values().next().value);
+ const t=await card(a),dec=t?.quote?.decimals,amt=dec!=null&&d.quoteAmount!=null?Number(d.quoteAmount)/10**dec:null;
+ track(t,a,!!d.isBuy,amt,old);if(!old)flows.push({a,buy:!!d.isBuy,start:performance.now()});if(flows.length>60)flows.shift();
+ const el=$('trades');el.querySelector('p')?.remove();const b=document.createElement('button');b.className='row';b.onclick=()=>t&&select(a);
+ b.innerHTML=`<span class="${d.isBuy?'up':'down'}">${icon(t)}${d.isBuy?'Buy':'Sell'} <b>${esc(t?.symbol||a.slice(0,8)+'…')}</b></span><span>${fmt(amt)} <small>${esc(t?.quote?.symbol)}</small></span>`;
+ el.prepend(b);while(el.children.length>40)el.lastChild.remove()}
+function status(text,c){$('conn').textContent=text;$('conn').className=c}
+let fails=0,cursor=0,heard=0;
+function connect(){clearTimeout(retry);es?.close();heard=Date.now();
+ const base=fails%4===3?'':API; // every 4th failed try goes through the Netlify proxy
+ es=new EventSource(base+'/api/stream'+(cursor?'?after='+cursor:''));
+ es.onopen=()=>{fails=0;heard=Date.now();clearTimeout(grace);grace=null;status('Live','on')};
+ es.onerror=()=>{es.close();grace??=setTimeout(()=>{if($('conn').textContent!=='Live (slow)')status('Reconnecting','off')},4000);clearTimeout(retry);retry=setTimeout(connect,Math.min(15000,1000*2**fails++))};
+ es.addEventListener('trade',e=>{heard=Date.now();try{const d=JSON.parse(e.data);if(Number.isSafeInteger(d.id))cursor=Math.max(cursor,d.id);queue=queue.then(()=>trade(d)).catch(()=>{})}catch{}})}
+setInterval(()=>{if(!document.hidden&&Date.now()-heard>90000)connect()},15000);
+let turn=0;
+async function poll(){ // backup while the stream is down
+ if(!document.hidden&&es.readyState!==1&&orbit.length){
+  const batch=[0,1,2,3].map(()=>low(orbit[turn++%orbit.length].address));
+  const res=await Promise.allSettled(batch.map(a=>get('/tokens/'+a+'/trades?limit=5')));
+  let ok=false;res.forEach((x,i)=>{if(!x.value?.trades)return;ok=true;[...x.value.trades].reverse().forEach(d=>{queue=queue.then(()=>trade({...d,token:batch[i]})).catch(()=>{})})});
+  if(ok&&es.readyState!==1)status('Live (slow)','on')}
+ setTimeout(poll,8000)}
+addEventListener('online',connect);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(es.readyState!==1||Date.now()-heard>30000))connect()});
+
+const bg=()=>{const[x,w,h]=fit($('sky'));sky(x,w,h,0)};addEventListener('resize',bg);bg();
+$('feed').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{$('feed').querySelectorAll('[data-v]').forEach(o=>o.setAttribute('aria-pressed',o===b));$('feed').querySelectorAll('[data-p]').forEach((p,i)=>p.classList.toggle('show',i===+b.dataset.v))});
+function openSheet(id){for(const k of['coins','feed','detail'])$(k).classList.toggle('open',k===id);$('x').hidden=!id}
+$('x').onclick=()=>openSheet();
+$('dock').querySelectorAll('button').forEach(b=>b.onclick=()=>{const o=b.dataset.o;if(o==='coins')return openSheet('coins');openSheet('feed');$('feed').querySelector(`[data-v="${o}"]`).click()});
+let fetched=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-fetched>300000)refresh()});
+tokens.forEach(remember);remember(montra);if(tokens.length)renderList();if(load('stats'))stats(load('stats'));setLogo();
+addEventListener('resize',draw);requestAnimationFrame(frame);tabs();refresh().then(history);setTimeout(loop,tokens.length?300000:15000);connect();setTimeout(poll,5000);
+window.ready=1;
+</script></body></html>
